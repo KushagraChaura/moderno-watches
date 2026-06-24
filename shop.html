@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MODERNO | Shop The Collection</title>
+    <meta name="description" content="Browse all Moderno timepieces. Filter by occasion (casual, formal, sport, dress) and series, then compare specs at a glance.">
+    <meta name="theme-color" content="#000000">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='black'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M16 11 V16 H20' fill='none' stroke='%23d8b15a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+    <section class="page-hero">
+        <span class="label eyebrow">The Collection</span>
+        <h1>Shop All Timepieces</h1>
+        <p>Fourteen design-led watches across three series. Filter by occasion or series to find your match.</p>
+    </section>
+
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="index.html">Home</a> / <span>Shop</span>
+    </nav>
+
+    <section class="section" id="collection">
+        <div class="section-head">
+            <div class="top">
+                <h2>The Monolith Collection</h2>
+                <a href="#compare" class="link">View Comparison &rarr;</a>
+            </div>
+            <p class="section-sub">Filter by occasion or series, tap any watch for full specs or open its page, then add your favourite to the cart.</p>
+        </div>
+
+        <div class="filters">
+            <div class="filter-group" id="styleFilters">
+                <span class="filter-label">Occasion</span>
+                <button class="chip active" data-style="all">All</button>
+                <button class="chip" data-style="Casual">Casual</button>
+                <button class="chip" data-style="Formal">Formal</button>
+                <button class="chip" data-style="Sport">Sport</button>
+                <button class="chip" data-style="Dress">Dress</button>
+            </div>
+            <div class="filter-group" id="seriesFilters">
+                <span class="filter-label">Series</span>
+                <button class="chip active" data-series="all">All</button>
+                <button class="chip" data-series="Polycarbon">Polycarbon</button>
+                <button class="chip" data-series="Ultra Thin">Ultra Thin</button>
+                <button class="chip" data-series="Automatico">Automatico</button>
+            </div>
+            <p class="result-count" id="resultCount"></p>
+        </div>
+
+        <div class="product-grid" id="productGrid"></div>
+        <p class="no-results" id="noResults">No watches match these filters. Try a different combination.</p>
+    </section>
+
+    <section class="section" id="compare" style="padding-top:0;">
+        <div class="section-head">
+            <div class="top"><h2>Compare At A Glance</h2></div>
+            <p class="section-sub">A quick side-by-side so you can pick the right movement, size, and price.</p>
+        </div>
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Model</th><th>Series</th><th>Movement</th><th>Case Size</th><th>Water Resist.</th><th>Strap</th><th>Price</th>
+                    </tr>
+                </thead>
+                <tbody id="compareBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <script src="assets/products.js"></script>
+    <script src="assets/app.js"></script>
+</body>
+</html>
