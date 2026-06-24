@@ -4,13 +4,17 @@
 (function () {
     "use strict";
 
-    var STORAGE_KEY = "moderno_cart_v1";
     var BASE_URL = "https://kushagrachaura.github.io/moderno-watches";
+    var USERS_KEY = "moderno_users";
+    var SESSION_KEY = "moderno_session";
     var cart = {}; // id -> qty
+    var pendingAddId = null;   // product queued while the user signs in
+    var authMode = "login";    // "login" | "signup"
 
     var checkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
     var cartSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>';
     var closeSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+    var userSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
 
     // ---------- Shared chrome (nav + footer + drawer + modal + toast) ----------
     function currentPage() {
@@ -42,6 +46,15 @@
                 '<a href="index.html" class="logo" aria-label="Moderno home">MODERNO</a>' +
                 '<ul class="nav-links">' + navItems + '</ul>' +
                 '<div class="nav-right">' +
+                    '<div class="account-wrap">' +
+                        '<button class="icon-btn" id="accountBtn" aria-label="Account">' + userSvg +
+                            '<span id="accountLabel">Sign In</span>' +
+                        '</button>' +
+                        '<div class="account-menu" id="accountMenu" hidden>' +
+                            '<p class="am-greet" id="amGreet"></p>' +
+                            '<button class="am-logout" id="logoutBtn">Sign Out</button>' +
+                        '</div>' +
+                    '</div>' +
                     '<button class="icon-btn" id="cartBtn" aria-label="Open cart">' + cartSvg +
                         '<span>Cart</span><span class="cart-count" id="cartCount">0</span>' +
                     '</button>' +
@@ -103,6 +116,32 @@
                     '</div>' +
                 '</div>' +
             '</div>' +
+            '<div class="modal auth-modal" id="authModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="authTitle">' +
+                '<div class="auth-card">' +
+                    '<button class="modal-close" id="authClose" aria-label="Close">' + closeSvg + '</button>' +
+                    '<span class="label eyebrow" id="authEyebrow">Account</span>' +
+                    '<h3 id="authTitle">Sign In</h3>' +
+                    '<p class="auth-sub" id="authSub">Sign in to save your cart and check out faster.</p>' +
+                    '<form id="authForm" novalidate>' +
+                        '<div class="form-field" id="nameField" hidden>' +
+                            '<label for="authName">Name</label>' +
+                            '<input type="text" id="authName" autocomplete="name" placeholder="Your name">' +
+                        '</div>' +
+                        '<div class="form-field">' +
+                            '<label for="authEmail">Email</label>' +
+                            '<input type="email" id="authEmail" autocomplete="email" placeholder="you@example.com" required>' +
+                        '</div>' +
+                        '<div class="form-field">' +
+                            '<label for="authPass">Password</label>' +
+                            '<input type="password" id="authPass" autocomplete="current-password" placeholder="••••••••" required>' +
+                        '</div>' +
+                        '<p class="auth-error" id="authError" hidden></p>' +
+                        '<button type="submit" class="btn-stark" id="authSubmit" style="width:100%; justify-content:center;">Sign In</button>' +
+                    '</form>' +
+                    '<p class="auth-switch"><span id="authSwitchText">New here?</span> ' +
+                        '<button type="button" id="authSwitch">Create an account</button></p>' +
+                '</div>' +
+            '</div>' +
             '<div class="toast" id="toast">Added to cart</div>';
 
         document.body.insertAdjacentHTML("beforeend", trailing);
@@ -118,11 +157,22 @@
         toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 2200);
     }
 
-    // ---------- Cart ----------
-    function loadCart() {
-        try { Object.assign(cart, JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}")); } catch (e) {}
+    // ---------- Accounts (client-side demo auth; data persisted in localStorage) ----------
+    function getUsers() { try { return JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); } catch (e) { return {}; } }
+    function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+    function currentUser() { return localStorage.getItem(SESSION_KEY); }
+    function setSession(email) { localStorage.setItem(SESSION_KEY, email); }
+
+    // ---------- Cart (scoped per signed-in user) ----------
+    function cartStorageKey() {
+        var email = currentUser();
+        return email ? "moderno_cart_" + email : "moderno_cart_guest";
     }
-    function saveCart() { localStorage.setItem(STORAGE_KEY, JSON.stringify(cart)); }
+    function loadCart() {
+        for (var k in cart) { if (cart.hasOwnProperty(k)) delete cart[k]; }
+        try { Object.assign(cart, JSON.parse(localStorage.getItem(cartStorageKey()) || "{}")); } catch (e) {}
+    }
+    function saveCart() { localStorage.setItem(cartStorageKey(), JSON.stringify(cart)); }
 
     function renderCart() {
         var itemsEl = document.getElementById("cartItems");
@@ -158,9 +208,130 @@
     function addToCart(id) {
         var p = findProduct(id);
         if (!p || p.soldOut) return;
+        // Require an account before adding, so the cart can be saved to the user.
+        if (!currentUser()) {
+            pendingAddId = id;
+            closeModal();
+            openAuth("login");
+            return;
+        }
         cart[id] = (cart[id] || 0) + 1;
         renderCart();
         showToast(p.name + " added — $" + p.price);
+    }
+
+    // ---------- Auth modal + account UI ----------
+    function setAuthMode(mode) {
+        authMode = mode === "signup" ? "signup" : "login";
+        var isSignup = authMode === "signup";
+        document.getElementById("nameField").hidden = !isSignup;
+        document.getElementById("authTitle").textContent = isSignup ? "Create Account" : "Sign In";
+        document.getElementById("authSub").textContent = isSignup
+            ? "Create an account to save your cart and check out faster."
+            : "Sign in to save your cart and check out faster.";
+        document.getElementById("authSubmit").textContent = isSignup ? "Create Account" : "Sign In";
+        document.getElementById("authSwitchText").textContent = isSignup ? "Already have an account?" : "New here?";
+        document.getElementById("authSwitch").textContent = isSignup ? "Sign in" : "Create an account";
+        document.getElementById("authPass").setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
+        hideAuthError();
+    }
+    function showAuthError(msg) {
+        var el = document.getElementById("authError");
+        el.textContent = msg; el.hidden = false;
+    }
+    function hideAuthError() {
+        var el = document.getElementById("authError");
+        if (el) { el.hidden = true; el.textContent = ""; }
+    }
+    function openAuth(mode) {
+        setAuthMode(mode || "login");
+        document.getElementById("authModal").classList.add("show");
+        document.getElementById("overlay").classList.add("show");
+        document.getElementById("authModal").setAttribute("aria-hidden", "false");
+        var em = document.getElementById("authEmail");
+        if (em) setTimeout(function () { em.focus(); }, 60);
+    }
+    function closeAuth() {
+        var m = document.getElementById("authModal");
+        if (!m) return;
+        m.classList.remove("show");
+        m.setAttribute("aria-hidden", "true");
+        if (!document.getElementById("modal").classList.contains("show") &&
+            !document.getElementById("cartDrawer").classList.contains("show")) {
+            document.getElementById("overlay").classList.remove("show");
+        }
+        pendingAddId = null;
+    }
+
+    function reloadCartForSession() { loadCart(); renderCart(); }
+
+    function handleAuthSubmit() {
+        var email = (document.getElementById("authEmail").value || "").trim().toLowerCase();
+        var pass = document.getElementById("authPass").value || "";
+        var name = (document.getElementById("authName").value || "").trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAuthError("Please enter a valid email address."); return; }
+        if (pass.length < 4) { showAuthError("Password must be at least 4 characters."); return; }
+
+        var users = getUsers();
+        if (authMode === "signup") {
+            if (!name) { showAuthError("Please enter your name."); return; }
+            if (users[email]) { showAuthError("An account with that email already exists. Try signing in."); return; }
+            users[email] = { name: name, email: email, pass: btoa(pass) };
+            saveUsers(users);
+            setSession(email);
+        } else {
+            var u = users[email];
+            if (!u || u.pass !== btoa(pass)) { showAuthError("Incorrect email or password."); return; }
+            setSession(email);
+        }
+        onAuthSuccess();
+    }
+
+    function onAuthSuccess() {
+        var queued = pendingAddId;
+        pendingAddId = null;
+        document.getElementById("authForm").reset();
+        closeAuth();
+        updateAccountUI();
+        reloadCartForSession();
+        var user = getUsers()[currentUser()];
+        var first = user && user.name ? user.name.split(" ")[0] : "there";
+        if (queued) {
+            var p = findProduct(queued);
+            if (p && !p.soldOut) {
+                cart[queued] = (cart[queued] || 0) + 1;
+                renderCart();
+                showToast("Welcome, " + first + " — " + p.name + " added");
+                openCart();
+                return;
+            }
+        }
+        showToast("Welcome, " + first + " — you're signed in");
+    }
+
+    function logout() {
+        localStorage.removeItem(SESSION_KEY);
+        var menu = document.getElementById("accountMenu");
+        if (menu) menu.hidden = true;
+        updateAccountUI();
+        reloadCartForSession();
+        showToast("Signed out");
+    }
+
+    function updateAccountUI() {
+        var email = currentUser();
+        var label = document.getElementById("accountLabel");
+        var greet = document.getElementById("amGreet");
+        var menu = document.getElementById("accountMenu");
+        if (!label) return;
+        if (email) {
+            var u = getUsers()[email];
+            label.textContent = u && u.name ? u.name.split(" ")[0] : "Account";
+            if (greet) greet.textContent = "Signed in as " + (u ? u.name : email);
+        } else {
+            label.textContent = "Sign In";
+            if (menu) menu.hidden = true;
+        }
     }
 
     // ---------- Drawer + modal open/close ----------
@@ -432,9 +603,31 @@
     function wireEvents() {
         document.getElementById("cartBtn").addEventListener("click", openCart);
         document.getElementById("closeCart").addEventListener("click", closeCart);
-        document.getElementById("overlay").addEventListener("click", function () { closeCart(); closeModal(); });
+        document.getElementById("overlay").addEventListener("click", function () { closeCart(); closeModal(); closeAuth(); });
         document.getElementById("modalClose").addEventListener("click", closeModal);
         document.getElementById("modalAdd").addEventListener("click", function () { if (modalProductId) addToCart(modalProductId); });
+
+        // Account + auth
+        var accountBtn = document.getElementById("accountBtn");
+        var accountMenu = document.getElementById("accountMenu");
+        accountBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            if (currentUser()) { accountMenu.hidden = !accountMenu.hidden; }
+            else { openAuth("login"); }
+        });
+        document.getElementById("logoutBtn").addEventListener("click", logout);
+        document.getElementById("authClose").addEventListener("click", closeAuth);
+        document.getElementById("authSwitch").addEventListener("click", function () {
+            setAuthMode(authMode === "login" ? "signup" : "login");
+        });
+        document.getElementById("authForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            handleAuthSubmit();
+        });
+        // Close the account dropdown when clicking elsewhere
+        document.addEventListener("click", function (e) {
+            if (!accountMenu.hidden && !e.target.closest(".account-wrap")) { accountMenu.hidden = true; }
+        });
 
         document.getElementById("checkoutBtn").addEventListener("click", function () {
             var count = Object.keys(cart).reduce(function (s, id) { return s + cart[id]; }, 0);
@@ -452,7 +645,7 @@
         });
 
         document.addEventListener("keydown", function (e) {
-            if (e.key === "Escape") { closeCart(); closeModal(); closeMenu(); }
+            if (e.key === "Escape") { closeCart(); closeModal(); closeMenu(); closeAuth(); }
         });
 
         // Delegated: add-to-cart + quick-view anywhere on the page
@@ -510,6 +703,7 @@
         injectChrome();
         loadCart();
         wireEvents();
+        updateAccountUI();
         renderCart();
 
         renderFeatured();

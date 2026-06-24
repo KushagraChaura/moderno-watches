@@ -59,6 +59,18 @@ This regenerates `assets/products.js`, every `watch-<id>.html`, and `sitemap.xml
 - `sitemap.xml` + `robots.txt`
 - The dynamic `product.html` fallback also sets per-product meta + JSON-LD at runtime
 
+## Accounts & cart
+
+Adding any item to the cart now prompts a **Sign in / Create account** modal first; the
+cart is then saved per user so it persists across pages and visits. Accounts live in the
+browser via `localStorage` (`moderno_users`, `moderno_session`, and `moderno_cart_<email>`).
+
+> This is a **client-side demo auth** for UX/prototyping — it is **not secure** (passwords are
+> only base64-encoded locally and there's no server). For real, secure accounts and stored
+> data, swap it for an auth/back-end provider such as **Supabase**, **Firebase Auth**, or
+> **Auth0**. The sign-in handler in `assets/app.js` (`handleAuthSubmit`) is the single place
+> to wire that in.
+
 ## Forms
 
 The newsletter and contact forms run in **demo mode** (show a confirmation toast) until you
