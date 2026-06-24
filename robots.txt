@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kushagrachaura.github.io/moderno-watches/sitemap.xml

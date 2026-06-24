@@ -5,6 +5,7 @@
     "use strict";
 
     var STORAGE_KEY = "moderno_cart_v1";
+    var BASE_URL = "https://kushagrachaura.github.io/moderno-watches";
     var cart = {}; // id -> qty
 
     var checkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
@@ -192,7 +193,7 @@
             "<tr><td>Strap</td><td>" + p.strap + "</td></tr>" +
             "<tr><td>Highlights</td><td>" + p.features.join(", ") + "</td></tr>";
         document.getElementById("modalPrice").textContent = "$" + p.price;
-        document.getElementById("modalDetailsLink").href = "product.html?id=" + p.id;
+        document.getElementById("modalDetailsLink").href = "watch-" + p.id + ".html";
         var addBtn = document.getElementById("modalAdd");
         addBtn.textContent = p.soldOut ? "Sold Out" : "Add To Cart";
         addBtn.disabled = !!p.soldOut;
@@ -222,7 +223,7 @@
                 '<img src="' + p.img + '" alt="' + p.name + ' watch" class="product-img" loading="lazy">' +
                 '<div class="quick-view"><span>Quick View</span></div>' +
             '</div>' +
-            '<h3 class="product-title"><a href="product.html?id=' + p.id + '">' + p.name + '</a></h3>' +
+            '<h3 class="product-title"><a href="watch-' + p.id + '.html">' + p.name + '</a></h3>' +
             '<p class="product-series">' + p.series + " &middot; " + p.size + " &middot; " + p.style.join(" / ") + '</p>' +
             '<ul class="feature-list">' +
                 p.features.map(function (f) { return "<li>" + checkIcon + "<span>" + f + "</span></li>"; }).join("") +
@@ -306,9 +307,64 @@
         }).join("");
     }
 
+    // Set/replace a meta tag's content by name or property
+    function setMeta(attr, key, value) {
+        var sel = "meta[" + attr + '="' + key + '"]';
+        var el = document.head.querySelector(sel);
+        if (!el) {
+            el = document.createElement("meta");
+            el.setAttribute(attr, key);
+            document.head.appendChild(el);
+        }
+        el.setAttribute("content", value);
+    }
+
+    // Inject per-product SEO (title, meta, OG/Twitter, JSON-LD) on the dynamic product.html fallback
+    function injectProductSeo(p) {
+        var canonical = BASE_URL + "/watch-" + p.id + ".html";
+        var desc = p.name + " — " + p.series + " series " + p.size + " watch with " +
+            p.movement + " movement and " + p.water + " water resistance. " +
+            p.features.join(", ") + ". $" + p.price + ".";
+        document.title = "MODERNO | " + p.name;
+        var canEl = document.getElementById("canonicalLink");
+        if (canEl) canEl.setAttribute("href", canonical);
+        setMeta("name", "description", desc);
+        setMeta("property", "og:title", "MODERNO | " + p.name);
+        setMeta("property", "og:description", desc);
+        setMeta("property", "og:image", p.img);
+        setMeta("property", "og:url", canonical);
+        setMeta("name", "twitter:title", "MODERNO | " + p.name);
+        setMeta("name", "twitter:description", desc);
+        setMeta("name", "twitter:image", p.img);
+
+        var ld = {
+            "@context": "https://schema.org/",
+            "@type": "Product",
+            "name": p.name,
+            "image": [p.img],
+            "description": p.features.join(", "),
+            "sku": p.id,
+            "brand": { "@type": "Brand", "name": "Moderno" },
+            "offers": {
+                "@type": "Offer",
+                "url": canonical,
+                "priceCurrency": "USD",
+                "price": String(p.price),
+                "availability": p.soldOut ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+                "itemCondition": "https://schema.org/NewCondition"
+            }
+        };
+        var script = document.createElement("script");
+        script.type = "application/ld+json";
+        script.textContent = JSON.stringify(ld);
+        document.head.appendChild(script);
+    }
+
     function renderProductDetail() {
         var el = document.getElementById("productDetail");
         if (!el) return;
+        // Pre-rendered static page (watch-<id>.html): content + SEO already baked in.
+        if (el.hasAttribute("data-static")) return;
         var id = new URLSearchParams(location.search).get("id");
         var p = findProduct(id);
         if (!p) {
@@ -317,7 +373,7 @@
             if (crumb) crumb.textContent = "Not found";
             return;
         }
-        document.title = "MODERNO | " + p.name;
+        injectProductSeo(p);
         var crumbName = document.getElementById("crumbName");
         if (crumbName) crumbName.textContent = p.name;
 
@@ -417,12 +473,34 @@
             else if (rem) { delete cart[rem.dataset.remove]; renderCart(); }
         });
 
-        // Any newsletter / fake form on the page
+        // Forms: POST to a real endpoint if data-endpoint is set; otherwise demo toast.
+        // A honeypot field (_gotcha) silently drops bot submissions.
         document.querySelectorAll("form[data-toast]").forEach(function (form) {
             form.addEventListener("submit", function (e) {
                 e.preventDefault();
-                form.reset();
-                showToast(form.getAttribute("data-toast"));
+                var hp = form.querySelector('[name="_gotcha"]');
+                if (hp && hp.value) { return; } // bot detected — ignore
+                var endpoint = form.getAttribute("data-endpoint");
+                var successMsg = form.getAttribute("data-toast");
+                if (endpoint) {
+                    var btn = form.querySelector('button[type="submit"]');
+                    if (btn) { btn.disabled = true; }
+                    fetch(endpoint, {
+                        method: "POST",
+                        body: new FormData(form),
+                        headers: { "Accept": "application/json" }
+                    }).then(function (res) {
+                        if (res.ok) { form.reset(); showToast(successMsg); }
+                        else { showToast("Something went wrong — please try again"); }
+                    }).catch(function () {
+                        showToast("Network error — please try again");
+                    }).finally(function () {
+                        if (btn) { btn.disabled = false; }
+                    });
+                } else {
+                    form.reset();
+                    showToast(successMsg);
+                }
             });
         });
     }
