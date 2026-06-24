@@ -1,0 +1,10 @@
+[
+  { "id": "strap-leather", "name": "Heritage Leather", "material": "Full-grain leather", "color": "Cognac", "width": "20mm", "price": 65, "img": "assets/img/strap-leather.png",
+    "features": ["Full-grain Italian leather", "Quick-release spring bars", "Stainless steel buckle"] },
+  { "id": "strap-mesh", "name": "Milanese Mesh", "material": "Stainless steel", "color": "Silver", "width": "20mm", "price": 75, "img": "assets/img/strap-mesh.png",
+    "features": ["Woven Milanese mesh", "Adjustable magnetic clasp", "Hypoallergenic 316L steel"] },
+  { "id": "strap-rubber", "name": "FKM Sport", "material": "FKM rubber", "color": "Black", "width": "22mm", "price": 55, "img": "assets/img/strap-rubber.png",
+    "features": ["Sweat & water resistant", "Textured tread underside", "Quick-release spring bars"] },
+  { "id": "strap-nato", "name": "Field NATO", "material": "Woven nylon", "color": "Olive", "width": "20mm", "price": 35, "img": "assets/img/strap-nato.png",
+    "features": ["Single-pass NATO weave", "Brushed steel hardware", "Slip-through security layer"] }
+]

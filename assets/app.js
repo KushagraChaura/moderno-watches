@@ -32,6 +32,7 @@
         var links = [
             ["index.html", "Home"],
             ["shop.html", "Shop"],
+            ["straps.html", "Straps"],
             ["about.html", "About"],
             ["contact.html", "Contact"]
         ];
@@ -71,9 +72,10 @@
                 '<p>Design-led timepieces built for everyday precision. Crafted with sustainable materials and a relentless focus on detail.</p></div>' +
                 '<div><h5>Shop</h5><ul>' +
                     '<li><a href="shop.html">All Watches</a></li>' +
-                    '<li><a href="shop.html">Ultra Thin</a></li>' +
-                    '<li><a href="shop.html">Polycarbon</a></li>' +
-                    '<li><a href="shop.html">Automatico</a></li>' +
+                    '<li><a href="straps.html">Watch Straps</a></li>' +
+                    '<li><a href="shop.html?series=Ultra Thin">Ultra Thin</a></li>' +
+                    '<li><a href="shop.html?series=Polycarbon">Polycarbon</a></li>' +
+                    '<li><a href="shop.html?series=Automatico">Automatico</a></li>' +
                 '</ul></div>' +
                 '<div><h5>Support</h5><ul>' +
                     '<li><a href="contact.html">Contact</a></li>' +
@@ -599,6 +601,29 @@
         renderGrid(el, PRODUCTS);
     }
 
+    // ---------- Straps (accessory category) ----------
+    function strapCardHTML(s) {
+        return '<div class="product-card strap-card">' +
+            '<div class="product-wrapper no-zoom">' +
+                '<img src="' + s.img + '" alt="' + s.name + ' watch strap" class="product-img" loading="lazy" width="600" height="400">' +
+            '</div>' +
+            '<h3 class="product-title">' + s.name + '</h3>' +
+            '<p class="product-series">' + s.material + " &middot; " + s.width + " &middot; " + s.color + '</p>' +
+            '<ul class="feature-list">' +
+                s.features.map(function (f) { return "<li>" + checkIcon + "<span>" + f + "</span></li>"; }).join("") +
+            '</ul>' +
+            '<div class="price-row"><div>' +
+                '<span class="product-price">$' + s.price + '</span>' +
+            '</div>' +
+            '<button class="add-btn" data-add="' + s.id + '">Add</button></div></div>';
+    }
+
+    function renderStraps() {
+        var el = document.getElementById("strapGrid");
+        if (!el || typeof STRAPS === "undefined") return;
+        el.innerHTML = STRAPS.map(strapCardHTML).join("");
+    }
+
     // ---------- Global event wiring ----------
     function wireEvents() {
         document.getElementById("cartBtn").addEventListener("click", openCart);
@@ -708,6 +733,7 @@
 
         renderFeatured();
         renderShop();
+        renderStraps();
         renderCompare();
         wireFilters();
         renderProductDetail();
