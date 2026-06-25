@@ -23,7 +23,8 @@
     <link rel="preconnect" href="https://images.unsplash.com">
     <link rel="preload" as="image" href="https://images.unsplash.com/photo-1619134778706-7015533a6150?auto=format&fit=crop&w=1920&q=80">
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/styles.css?v=6">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <link rel="stylesheet" href="assets/styles.css?v=7">
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Moderno","url":"https://kushagrachaura.github.io/moderno-watches/","logo":"https://kushagrachaura.github.io/moderno-watches/","description":"Design-led timepieces engineered in Milan.","sameAs":[]}</script>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"MODERNO","url":"https://kushagrachaura.github.io/moderno-watches/"}</script>
 </head>
@@ -103,10 +104,10 @@
     <section class="section" id="new-collection" style="padding-top:0;">
         <div class="section-head">
             <div class="top">
-                <h2>The New Collection</h2>
+                <h2>New Arrivals &amp; Bestsellers</h2>
                 <a href="shop.html" class="link">Shop All New &rarr;</a>
             </div>
-            <p class="section-sub">Just landed — the latest additions to the Monolith line. Fresh dials, new shapes, and bolder straps.</p>
+            <p class="section-sub">The latest arrivals and best-loved favourites — fresh dials, new shapes, and the pieces our community keeps coming back to.</p>
         </div>
         <div class="product-grid" id="newCollectionGrid"></div>
     </section>
@@ -139,6 +140,30 @@
         </div>
     </section>
 
+    <section class="section find-section" id="find">
+        <div class="section-head">
+            <div class="top">
+                <h2>Find Your Moderno</h2>
+            </div>
+            <p class="section-sub">Search the full collection, or visit one of our flagship boutiques in person.</p>
+        </div>
+        <div class="find-grid">
+            <div class="find-search">
+                <label class="filter-label" for="watchSearch">Search Watches</label>
+                <div class="search-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="search" id="watchSearch" placeholder="Search by name, style, colour…" autocomplete="off" aria-label="Search watches">
+                </div>
+                <ul class="search-results" id="searchResults" aria-live="polite"></ul>
+            </div>
+            <div class="find-map">
+                <label class="filter-label">Visit A Boutique</label>
+                <div id="storeMap" class="store-map"></div>
+                <p class="map-note">Flagship locations shown are placeholders — final store addresses coming soon.</p>
+            </div>
+        </div>
+    </section>
+
     <section class="newsletter">
         <span class="label eyebrow">Inside Brand</span>
         <h2>Join The Inside Brand</h2>
@@ -155,7 +180,8 @@
 
     <!-- footer, cart drawer, modal & toast are injected by app.js -->
 
-    <script src="assets/products.js?v=6"></script>
-    <script src="assets/app.js?v=6"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="assets/products.js?v=7"></script>
+    <script src="assets/app.js?v=7"></script>
 </body>
 </html>

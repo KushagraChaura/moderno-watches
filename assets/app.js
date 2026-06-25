@@ -15,6 +15,7 @@
     var cartSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>';
     var closeSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
     var userSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+    var sparkleSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M19 14l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/></svg>';
 
     // ---------- Shared chrome (nav + footer + drawer + modal + toast) ----------
     function currentPage() {
@@ -142,6 +143,22 @@
                     '</form>' +
                     '<p class="auth-switch"><span id="authSwitchText">New here?</span> ' +
                         '<button type="button" id="authSwitch">Create an account</button></p>' +
+                '</div>' +
+            '</div>' +
+            '<button class="samay-launcher" id="samayLauncher" aria-label="Ask Samay, the watch concierge">' +
+                sparkleSvg + '<span>Ask Samay</span>' +
+            '</button>' +
+            '<div class="modal samay-modal" id="samayModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="samayTitle">' +
+                '<div class="samay-card">' +
+                    '<button class="modal-close" id="samayClose" aria-label="Close">' + closeSvg + '</button>' +
+                    '<div class="samay-head">' +
+                        '<span class="samay-avatar">' + sparkleSvg + '</span>' +
+                        '<div>' +
+                            '<span class="label eyebrow">Watch Concierge</span>' +
+                            '<h3 id="samayTitle">Samay</h3>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="samay-body" id="samayBody"></div>' +
                 '</div>' +
             '</div>' +
             '<div class="toast" id="toast">Added to cart</div>';
@@ -654,8 +671,10 @@
     function renderNewCollection() {
         var el = document.getElementById("newCollectionGrid");
         if (!el) return;
-        var fresh = PRODUCTS.filter(function (p) { return p.tag === "New"; }).slice(0, 8);
-        renderGrid(el, fresh);
+        // Latest arrivals first, then best-loved favourites — capped at 10.
+        var fresh = PRODUCTS.filter(function (p) { return p.tag === "New"; });
+        var best = PRODUCTS.filter(function (p) { return p.tag === "Bestseller"; });
+        renderGrid(el, fresh.concat(best).slice(0, 10));
     }
 
     // ---------- Straps (accessory category) ----------
@@ -681,11 +700,268 @@
         el.innerHTML = STRAPS.map(strapCardHTML).join("");
     }
 
+    // ---------- Samay: rule-based watch recommender (client-side, no API) ----------
+    // "Samay" means "time". Samay asks a few one-tap questions, then soft-scores
+    // the catalogue (not strict AND) and suggests the best matches.
+    var samayQuestions = [
+        { key: "gender", q: "Who is this watch for?", options: [
+            { label: "For Him", value: "Men" },
+            { label: "For Her", value: "Women" },
+            { label: "No preference", value: "any" }
+        ] },
+        { key: "budget", q: "What's your budget?", options: [
+            { label: "Under $300", value: "0-299" },
+            { label: "$300 – $500", value: "300-500" },
+            { label: "$500 – $700", value: "500-700" },
+            { label: "$700+", value: "700-99999" }
+        ] },
+        { key: "occasion", q: "Where will you wear it most?", options: [
+            { label: "Casual", value: "Casual" },
+            { label: "Formal", value: "Formal" },
+            { label: "Sport", value: "Sport" },
+            { label: "Dress", value: "Dress" }
+        ] },
+        { key: "dial", q: "Preferred dial size?", options: [
+            { label: "Small (under 38mm)", value: "0-37.9" },
+            { label: "Medium (38–42mm)", value: "38-42" },
+            { label: "Large (over 42mm)", value: "42.1-99" },
+            { label: "No preference", value: "any" }
+        ] },
+        { key: "color", q: "A strap colour you love?", options: [
+            { label: "Black", value: "Black" },
+            { label: "Brown", value: "Brown" },
+            { label: "Silver", value: "Silver" },
+            { label: "Gold", value: "Gold" },
+            { label: "Blue", value: "Blue" },
+            { label: "No preference", value: "any" }
+        ] }
+    ];
+    var samayState = { step: 0, answers: {} };
+
+    function samayInRange(value, range) {
+        var parts = range.split("-");
+        var lo = parseFloat(parts[0]);
+        var hi = parseFloat(parts[1]);
+        if (isNaN(value)) return false;
+        if (!isNaN(lo) && value < lo) return false;
+        if (!isNaN(hi) && value > hi) return false;
+        return true;
+    }
+
+    function samayScore(p, a) {
+        var score = 0;
+        // Gender (Unisex always counts as a soft match)
+        if (a.gender && a.gender !== "any") {
+            if (p.gender === a.gender) score += 3;
+            else if (p.gender === "Unisex") score += 1.5;
+        }
+        // Budget
+        if (a.budget && samayInRange(p.price, a.budget)) score += 3;
+        // Occasion
+        if (a.occasion && (p.style || []).indexOf(a.occasion) !== -1) score += 3;
+        // Dial size
+        if (a.dial && a.dial !== "any") {
+            var mm = parseFloat(p.size);
+            if (samayInRange(mm, a.dial)) score += 2;
+        }
+        // Strap colour
+        if (a.color && a.color !== "any" && p.strapColor === a.color) score += 2;
+        return score;
+    }
+
+    function samayRecommend(a) {
+        var scored = PRODUCTS.filter(function (p) { return !p.soldOut; }).map(function (p) {
+            return { p: p, s: samayScore(p, a) };
+        });
+        scored.sort(function (x, y) {
+            if (y.s !== x.s) return y.s - x.s;
+            return x.p.price - y.p.price; // tie-break: gentler on the wallet first
+        });
+        return scored.slice(0, 3);
+    }
+
+    function samayResultCard(p) {
+        return '<div class="samay-rec">' +
+            '<a class="samay-rec-media" href="watch-' + p.id + '.html">' +
+                '<img src="' + p.img + '" alt="' + p.name + ' watch" loading="lazy"></a>' +
+            '<div class="samay-rec-info">' +
+                '<a class="samay-rec-name" href="watch-' + p.id + '.html">' + p.name + '</a>' +
+                '<span class="samay-rec-meta">' + p.series + " · " + p.size + '</span>' +
+                '<div class="samay-rec-row">' +
+                    '<span class="samay-rec-price">$' + p.price + '</span>' +
+                    '<button class="add-btn" data-add="' + p.id + '"' + (p.soldOut ? " disabled" : "") + '>' +
+                        (p.soldOut ? "Sold Out" : "Add") + '</button>' +
+                '</div>' +
+            '</div>' +
+        '</div>';
+    }
+
+    function samayRenderStep() {
+        var body = document.getElementById("samayBody");
+        if (!body) return;
+        var total = samayQuestions.length;
+        if (samayState.step >= total) { samayRenderResults(); return; }
+        var q = samayQuestions[samayState.step];
+        var intro = samayState.step === 0
+            ? '<p class="samay-msg">Hello, I\'m Samay — your watch concierge. Answer a few quick questions and I\'ll find your match.</p>'
+            : "";
+        body.innerHTML =
+            intro +
+            '<div class="samay-progress">Question ' + (samayState.step + 1) + ' of ' + total + '</div>' +
+            '<p class="samay-q">' + q.q + '</p>' +
+            '<div class="samay-options">' +
+                q.options.map(function (o) {
+                    return '<button class="chip samay-opt" data-value="' + o.value + '">' + o.label + '</button>';
+                }).join("") +
+            '</div>';
+    }
+
+    function samayRenderResults() {
+        var body = document.getElementById("samayBody");
+        if (!body) return;
+        var recs = samayRecommend(samayState.answers);
+        var a = samayState.answers;
+        var bits = [];
+        if (a.occasion) bits.push(a.occasion.toLowerCase() + " wear");
+        if (a.budget) {
+            var labelMap = { "0-299": "under $300", "300-500": "$300–$500", "500-700": "$500–$700", "700-99999": "the $700+ tier" };
+            if (labelMap[a.budget]) bits.push(labelMap[a.budget]);
+        }
+        if (a.color && a.color !== "any") bits.push("a " + a.color.toLowerCase() + " strap");
+        var line = bits.length
+            ? "Based on your taste for " + bits.join(", ") + ", here are my top picks:"
+            : "Here are three timepieces I think you'll love:";
+        body.innerHTML =
+            '<p class="samay-msg">' + line + '</p>' +
+            '<div class="samay-recs">' + recs.map(function (r) { return samayResultCard(r.p); }).join("") + '</div>' +
+            '<button class="btn-outline samay-restart" id="samayRestart">Start over</button>';
+    }
+
+    function openSamay() {
+        samayState = { step: 0, answers: {} };
+        samayRenderStep();
+        document.getElementById("samayModal").classList.add("show");
+        document.getElementById("overlay").classList.add("show");
+        document.getElementById("samayModal").setAttribute("aria-hidden", "false");
+    }
+    function closeSamay() {
+        var m = document.getElementById("samayModal");
+        if (!m) return;
+        m.classList.remove("show");
+        m.setAttribute("aria-hidden", "true");
+        if (!document.getElementById("modal").classList.contains("show") &&
+            !document.getElementById("cartDrawer").classList.contains("show") &&
+            !document.getElementById("authModal").classList.contains("show")) {
+            document.getElementById("overlay").classList.remove("show");
+        }
+    }
+
+    function wireSamay() {
+        var launcher = document.getElementById("samayLauncher");
+        if (launcher) launcher.addEventListener("click", openSamay);
+        var closeBtn = document.getElementById("samayClose");
+        if (closeBtn) closeBtn.addEventListener("click", closeSamay);
+        var body = document.getElementById("samayBody");
+        if (body) {
+            body.addEventListener("click", function (e) {
+                var opt = e.target.closest(".samay-opt");
+                if (opt) {
+                    var q = samayQuestions[samayState.step];
+                    samayState.answers[q.key] = opt.dataset.value;
+                    samayState.step++;
+                    samayRenderStep();
+                    return;
+                }
+                if (e.target.closest("#samayRestart")) {
+                    samayState = { step: 0, answers: {} };
+                    samayRenderStep();
+                }
+                // Add-to-cart inside Samay is handled by the global delegated [data-add] listener.
+            });
+        }
+    }
+
+    // ---------- Home search (live filter by name + series/occasion/colour/gender) ----------
+    function wireSearch() {
+        var input = document.getElementById("watchSearch");
+        var results = document.getElementById("searchResults");
+        if (!input || !results) return;
+
+        function render(q) {
+            var query = (q || "").trim().toLowerCase();
+            if (!query) {
+                results.innerHTML = '<li class="search-hint">Start typing — try “diver”, “gold”, or “dress”.</li>';
+                return;
+            }
+            var matches = PRODUCTS.filter(function (p) {
+                var hay = [
+                    p.name, p.series, (p.style || []).join(" "),
+                    p.strapColor || "", p.gender || "", p.size || ""
+                ].join(" ").toLowerCase();
+                return hay.indexOf(query) !== -1;
+            }).slice(0, 6);
+
+            if (matches.length === 0) {
+                results.innerHTML = '<li class="search-empty">No watches match “' + query + '”. Try another term.</li>';
+                return;
+            }
+            results.innerHTML = matches.map(function (p) {
+                return '<li class="search-item">' +
+                    '<a class="search-link" href="watch-' + p.id + '.html">' +
+                        '<img src="' + p.img + '" alt="' + p.name + '" loading="lazy">' +
+                        '<span class="search-meta">' +
+                            '<span class="search-name">' + p.name + '</span>' +
+                            '<span class="search-sub">' + p.series + " · " + p.size + " · $" + p.price + '</span>' +
+                        '</span>' +
+                    '</a>' +
+                    '<button class="add-btn" data-add="' + p.id + '"' + (p.soldOut ? " disabled" : "") + '>' +
+                        (p.soldOut ? "Sold Out" : "Add") + '</button>' +
+                '</li>';
+            }).join("");
+        }
+
+        input.addEventListener("input", function () { render(input.value); });
+        render("");
+    }
+
+    // ---------- Store locator (Leaflet + OpenStreetMap, no API key) ----------
+    // Placeholder flagship locations — the owner can replace these with real stores.
+    var storeLocations = [
+        { name: "Moderno Mumbai (Flagship)", address: "Placeholder: Linking Road, Bandra West, Mumbai 400050", lat: 19.0596, lng: 72.8295 },
+        { name: "Moderno New Delhi", address: "Placeholder: Connaught Place, New Delhi 110001", lat: 28.6315, lng: 77.2167 },
+        { name: "Moderno Bengaluru", address: "Placeholder: 100 Feet Road, Indiranagar, Bengaluru 560038", lat: 12.9719, lng: 77.6412 }
+    ];
+
+    function initStoreMap() {
+        var el = document.getElementById("storeMap");
+        if (!el || typeof L === "undefined") return;
+        var map = L.map(el, { scrollWheelZoom: false }).setView([20.5, 78.0], 4);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+        var storeIcon = L.icon({
+            iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
+            iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
+            shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+            iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41]
+        });
+        var bounds = [];
+        storeLocations.forEach(function (s) {
+            L.marker([s.lat, s.lng], { icon: storeIcon }).addTo(map)
+                .bindPopup("<strong>" + s.name + "</strong><br>" + s.address);
+            bounds.push([s.lat, s.lng]);
+        });
+        if (bounds.length > 1) map.fitBounds(bounds, { padding: [40, 40] });
+        // Re-measure after layout settles (map lives inside a flex column).
+        setTimeout(function () { map.invalidateSize(); }, 200);
+    }
+
     // ---------- Global event wiring ----------
     function wireEvents() {
         document.getElementById("cartBtn").addEventListener("click", openCart);
         document.getElementById("closeCart").addEventListener("click", closeCart);
-        document.getElementById("overlay").addEventListener("click", function () { closeCart(); closeModal(); closeAuth(); });
+        document.getElementById("overlay").addEventListener("click", function () { closeCart(); closeModal(); closeAuth(); closeSamay(); });
         document.getElementById("modalClose").addEventListener("click", closeModal);
         document.getElementById("modalAdd").addEventListener("click", function () { if (modalProductId) addToCart(modalProductId); });
 
@@ -727,7 +1003,7 @@
         });
 
         document.addEventListener("keydown", function (e) {
-            if (e.key === "Escape") { closeCart(); closeModal(); closeMenu(); closeAuth(); }
+            if (e.key === "Escape") { closeCart(); closeModal(); closeMenu(); closeAuth(); closeSamay(); }
         });
 
         // Delegated: add-to-cart + quick-view anywhere on the page
@@ -795,5 +1071,9 @@
         renderCompare();
         wireFilters();
         renderProductDetail();
+
+        wireSamay();
+        wireSearch();
+        initStoreMap();
     });
 })();
