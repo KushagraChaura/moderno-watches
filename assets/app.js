@@ -807,7 +807,161 @@
         }
         // Strap colour
         if (a.color && a.color !== "any" && p.strapColor === a.color) score += 2;
+        // --- Extra signals understood from free-text input ---
+        if (a.series && p.series === a.series) score += 2.5;
+        if (a.movement && p.movement === a.movement) score += 2;
+        if (a.strap && p.strap === a.strap) score += 1.5;
+        if (a.dialShape && p.dialShape === a.dialShape) score += 1.5;
+        if (a.skeleton && /skeleton/i.test(((p.features || []).join(" ")) + " " + p.name)) score += 2;
+        if (a.diver) {
+            var atm = parseFloat(p.water);
+            if (!isNaN(atm) && atm >= 10) score += 1.5;
+            if ((p.style || []).indexOf("Sport") !== -1) score += 0.5;
+        }
         return score;
+    }
+
+    // Escape user-typed text before putting it in innerHTML
+    function samayEscape(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    // Parse a free-text request into a Samay criteria object (rule-based, no API).
+    function samayParse(text) {
+        var t = " " + String(text).toLowerCase() + " ";
+        var a = {};
+        var m;
+        // Gender
+        if (/\b(women|woman|female|her|wife|girlfriend|girl|mother|mom|ladies|lady)\b/.test(t)) a.gender = "Women";
+        else if (/\b(men|man|male|his|him|husband|boyfriend|father|dad|gents|guy)\b/.test(t)) a.gender = "Men";
+        else if (/\bunisex\b/.test(t)) a.gender = "Unisex";
+        // Budget → range string compatible with samayInRange
+        if ((m = t.match(/(?:under|below|less than|up\s?to|upto|within|max(?:imum)?|no more than|cheaper than)\s*\$?\s*(\d{2,4})/))) a.budget = "0-" + m[1];
+        else if ((m = t.match(/(?:over|above|more than|at least|min(?:imum)?|starting at|from)\s*\$?\s*(\d{2,4})/))) a.budget = m[1] + "-99999";
+        else if ((m = t.match(/between\s*\$?\s*(\d{2,4})\s*(?:and|to|-|–)\s*\$?\s*(\d{2,4})/))) a.budget = m[1] + "-" + m[2];
+        else if ((m = t.match(/(?:around|about|approx(?:imately)?|near|~|roughly)\s*\$?\s*(\d{2,4})/))) { var n = parseInt(m[1], 10); a.budget = Math.max(0, n - 100) + "-" + (n + 100); }
+        else if (/\b(cheap|affordable|budget|inexpensive|economical|low\s?cost)\b/.test(t)) a.budget = "0-300";
+        else if (/\b(luxury|luxurious|premium|high[\s-]?end|expensive|top[\s-]?tier|flagship|splurge)\b/.test(t)) a.budget = "600-99999";
+        else if ((m = (t.match(/\$\s*(\d{2,4})/) || t.match(/(\d{2,4})\s*(?:dollars|usd|bucks|rs|rupees)/)))) a.budget = "0-" + m[1];
+        // Occasion
+        if (/\b(casual|everyday|daily|day[\s-]?to[\s-]?day|relaxed)\b/.test(t)) a.occasion = "Casual";
+        else if (/\b(formal|business|office|work|professional|boardroom|meeting)\b/.test(t)) a.occasion = "Formal";
+        else if (/\b(sport|sporty|sports|gym|active|running|outdoor|adventure|training)\b/.test(t)) a.occasion = "Sport";
+        else if (/\b(dress|party|evening|elegant|wedding|gala|black[\s-]?tie|occasion)\b/.test(t)) a.occasion = "Dress";
+        // Series
+        if (/\bpolycarbon\b/.test(t)) a.series = "Polycarbon";
+        else if (/\b(ultra[\s-]?thin|thin|slim|slimline|sleek)\b/.test(t)) a.series = "Ultra Thin";
+        else if (/\bautomatico\b/.test(t)) a.series = "Automatico";
+        // Movement / type
+        if (/\b(automatic|self[\s-]?winding|mechanical)\b/.test(t)) { a.movement = "Automatic"; if (!a.series) a.series = "Automatico"; }
+        if (/\b(chronograph|chrono)\b/.test(t)) a.movement = "Quartz Chronograph";
+        else if (/\bquartz\b/.test(t)) a.movement = a.movement || "Japanese Quartz";
+        if (/\b(skeleton|exposed|see[\s-]?through|open[\s-]?heart)\b/.test(t)) a.skeleton = true;
+        if (/\b(diver|dive|diving|scuba|sea|ocean|nautical|water[\s-]?resist)\b/.test(t)) a.diver = true;
+        // Dial shape
+        if (/\b(square|rectangular|rectangle|tank)\b/.test(t)) a.dialShape = "Square";
+        else if (/\b(tonneau|barrel)\b/.test(t)) a.dialShape = "Tonneau";
+        else if (/\bround\b/.test(t)) a.dialShape = "Round";
+        // Dial size
+        if ((m = t.match(/(\d{2})\s*mm/))) { var sz = parseInt(m[1], 10); a.dial = (sz - 1) + "-" + (sz + 1); }
+        else if (/\b(small|petite|compact|minimal|dainty|tiny|little)\b/.test(t)) a.dial = "0-37.9";
+        else if (/\b(medium|mid[\s-]?size|standard)\b/.test(t)) a.dial = "38-42";
+        else if (/\b(large|big|oversized|bold|chunky|huge)\b/.test(t)) a.dial = "42.1-99";
+        // Strap colour (rose-gold before gold; ivory/cream/pearl → White)
+        if (/\brose[\s-]?gold\b|\brose\b|\bpink\b/.test(t)) a.color = "Rose";
+        else if (/\bgold(en)?\b/.test(t)) a.color = "Gold";
+        else if (/\bblack\b/.test(t)) a.color = "Black";
+        else if (/\b(brown|tan|cognac)\b/.test(t)) a.color = "Brown";
+        else if (/\b(silver|grey|gray|steel)\b/.test(t)) a.color = "Silver";
+        else if (/\b(blue|navy|azure)\b/.test(t)) a.color = "Blue";
+        else if (/\b(green|olive)\b/.test(t)) a.color = "Green";
+        else if (/\b(white|ivory|cream|pearl)\b/.test(t)) a.color = "White";
+        // Strap material
+        if (/\bleather\b/.test(t)) a.strap = "Leather";
+        else if (/\b(mesh|milanese)\b/.test(t)) a.strap = "Steel mesh";
+        else if (/\brubber\b/.test(t)) a.strap = "Rubber";
+        else if (/\bsilicone\b/.test(t)) a.strap = "Silicone";
+        else if (/\b(canvas|nato|nylon|fabric)\b/.test(t)) a.strap = "Canvas";
+        else if (/\b(steel|metal|bracelet)\b/.test(t)) a.strap = "Steel";
+        return a;
+    }
+
+    // Human-readable summary of what Samay understood
+    function samaySummary(a) {
+        var bits = [];
+        if (a.gender) bits.push(a.gender === "Women" ? "for her" : (a.gender === "Men" ? "for him" : "unisex"));
+        if (a.movement) bits.push(a.movement.toLowerCase());
+        else if (a.skeleton) bits.push("skeleton");
+        if (a.diver) bits.push("dive-ready");
+        if (a.series) bits.push(a.series);
+        if (a.occasion) bits.push(a.occasion.toLowerCase());
+        if (a.dialShape) bits.push(a.dialShape.toLowerCase() + " dial");
+        if (a.dial) {
+            var dmap = { "0-37.9": "small", "38-42": "medium", "42.1-99": "large" };
+            bits.push((dmap[a.dial] || "that") + " size");
+        }
+        if (a.color && a.color !== "any") bits.push("a " + a.color.toLowerCase() + " strap");
+        if (a.strap) bits.push(a.strap.toLowerCase());
+        if (a.budget) {
+            var parts = a.budget.split("-");
+            if (parts[0] === "0") bits.push("under $" + parts[1]);
+            else if (parts[1] === "99999") bits.push("over $" + parts[0]);
+            else bits.push("$" + parts[0] + "–$" + parts[1]);
+        }
+        return bits.join(", ");
+    }
+
+    var samayExamples = ["Gold automatic under $700", "Rose-gold for her", "Sporty diver", "Minimal dress watch"];
+
+    function samayRenderIntro() {
+        var body = document.getElementById("samayBody");
+        if (!body) return;
+        samayState = { step: 0, answers: {} };
+        body.innerHTML =
+            '<p class="samay-msg">Hello, I\'m <strong>Samay</strong> — your watch concierge. Tell me what you\'re after and I\'ll find your match.</p>' +
+            '<div class="samay-input-row">' +
+                '<input type="text" id="samayInput" class="samay-input" placeholder="e.g. a gold automatic for formal wear under $700" autocomplete="off">' +
+                '<button class="btn-stark samay-send" id="samaySend">Ask</button>' +
+            '</div>' +
+            '<div class="samay-examples">' +
+                samayExamples.map(function (ex) {
+                    return '<button class="chip samay-example" data-ex="' + samayEscape(ex) + '">' + samayEscape(ex) + '</button>';
+                }).join("") +
+            '</div>' +
+            '<button class="samay-quiz-link" id="samayQuizLink">…or answer a few quick questions instead</button>';
+        setTimeout(function () { var i = document.getElementById("samayInput"); if (i) i.focus(); }, 60);
+    }
+
+    function samayRenderFreeResults(text) {
+        var body = document.getElementById("samayBody");
+        if (!body) return;
+        var a = samayParse(text);
+        var understood, recs;
+        if (Object.keys(a).length === 0) {
+            understood = "I couldn't pin down specifics there — here are a few favourites our customers love:";
+            recs = PRODUCTS.filter(function (p) { return !p.soldOut && (p.tag === "Bestseller" || p.tag === "New"); });
+            if (recs.length < 3) recs = PRODUCTS.filter(function (p) { return !p.soldOut; });
+            recs = recs.slice(0, 3).map(function (p) { return { p: p }; });
+        } else {
+            understood = "Got it — " + samaySummary(a) + ". Here are my top picks:";
+            recs = samayRecommend(a);
+        }
+        body.innerHTML =
+            '<p class="samay-query">&ldquo;' + samayEscape(text) + '&rdquo;</p>' +
+            '<p class="samay-msg">' + understood + '</p>' +
+            '<div class="samay-recs">' + recs.map(function (r) { return samayResultCard(r.p); }).join("") + '</div>' +
+            '<div class="samay-actions">' +
+                '<button class="btn-outline samay-refine" id="samayRefine">Ask again</button>' +
+                '<button class="btn-outline samay-quiz-link" id="samayQuizLink">Guided questions</button>' +
+            '</div>';
+    }
+
+    function samaySubmitInput() {
+        var input = document.getElementById("samayInput");
+        if (!input) return;
+        var v = (input.value || "").trim();
+        if (v) samayRenderFreeResults(v);
     }
 
     function samayRecommend(a) {
@@ -880,7 +1034,7 @@
 
     function openSamay() {
         samayState = { step: 0, answers: {} };
-        samayRenderStep();
+        samayRenderIntro();
         document.getElementById("samayModal").classList.add("show");
         document.getElementById("overlay").classList.add("show");
         document.getElementById("samayModal").setAttribute("aria-hidden", "false");
@@ -905,6 +1059,23 @@
         var body = document.getElementById("samayBody");
         if (body) {
             body.addEventListener("click", function (e) {
+                // Free-text: send button
+                if (e.target.closest("#samaySend")) { samaySubmitInput(); return; }
+                // Free-text: example prompt chip
+                var ex = e.target.closest(".samay-example");
+                if (ex) { samayRenderFreeResults(ex.dataset.ex); return; }
+                // Switch to the guided quiz
+                if (e.target.closest("#samayQuizLink")) {
+                    samayState = { step: 0, answers: {} };
+                    samayRenderStep();
+                    return;
+                }
+                // Ask again / start over → back to the free-text intro
+                if (e.target.closest("#samayRefine") || e.target.closest("#samayRestart")) {
+                    samayRenderIntro();
+                    return;
+                }
+                // Guided quiz option tap
                 var opt = e.target.closest(".samay-opt");
                 if (opt) {
                     var q = samayQuestions[samayState.step];
@@ -913,11 +1084,14 @@
                     samayRenderStep();
                     return;
                 }
-                if (e.target.closest("#samayRestart")) {
-                    samayState = { step: 0, answers: {} };
-                    samayRenderStep();
-                }
                 // Add-to-cart inside Samay is handled by the global delegated [data-add] listener.
+            });
+            // Enter key in the free-text input submits
+            body.addEventListener("keydown", function (e) {
+                if (e.key === "Enter" && e.target && e.target.id === "samayInput") {
+                    e.preventDefault();
+                    samaySubmitInput();
+                }
             });
         }
     }
