@@ -16,6 +16,7 @@
     var closeSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
     var userSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
     var sparkleSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M19 14l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/></svg>';
+    var searchSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>';
 
     // ---------- Shared chrome (nav + footer + drawer + modal + toast) ----------
     function currentPage() {
@@ -48,6 +49,9 @@
                 '<a href="index.html" class="logo" aria-label="Moderno home">MODERNO</a>' +
                 '<ul class="nav-links">' + navItems + '</ul>' +
                 '<div class="nav-right">' +
+                    '<button class="icon-btn icon-btn-search" id="navSearchBtn" aria-label="Search watches">' + searchSvg +
+                        '<span>Search</span>' +
+                    '</button>' +
                     '<div class="account-wrap">' +
                         '<button class="icon-btn" id="accountBtn" aria-label="Account">' + userSvg +
                             '<span id="accountLabel">Sign In</span>' +
@@ -537,6 +541,41 @@
         apply();
     }
 
+    // Collapsible "Filters" panel on the shop page (filters hidden by default).
+    function wireFilterToggle() {
+        var toggle = document.getElementById("filterToggle");
+        var panel = document.getElementById("filterPanel");
+        if (!toggle || !panel) return;
+        var countEl = document.getElementById("filterCount");
+
+        function activeCount() {
+            var n = 0;
+            panel.querySelectorAll(".filter-group").forEach(function (g) {
+                var active = g.querySelector(".chip.active");
+                if (!active) return;
+                var keys = Object.keys(active.dataset);
+                if (keys.length && active.dataset[keys[0]] !== "all") n++;
+            });
+            return n;
+        }
+        function updateCount() {
+            if (!countEl) return;
+            var n = activeCount();
+            countEl.textContent = n;
+            countEl.hidden = n === 0;
+        }
+        function setOpen(open) {
+            panel.hidden = !open;
+            toggle.setAttribute("aria-expanded", open ? "true" : "false");
+            toggle.classList.toggle("open", open);
+        }
+
+        toggle.addEventListener("click", function () { setOpen(panel.hidden); });
+        // Any chip selection / clear-all bubbles up here — refresh the active badge.
+        panel.addEventListener("click", updateCount);
+        updateCount();
+    }
+
     function renderCompare() {
         var body = document.getElementById("compareBody");
         if (!body) return;
@@ -565,23 +604,25 @@
         var desc = p.name + " — " + p.series + " series " + p.size + " watch with " +
             p.movement + " movement and " + p.water + " water resistance. " +
             p.features.join(", ") + ". $" + p.price + ".";
+        // Product images are relative paths; OG/Twitter/JSON-LD need absolute URLs.
+        var imageUrl = p.img.indexOf("http") === 0 ? p.img : BASE_URL + "/" + p.img;
         document.title = "MODERNO | " + p.name;
         var canEl = document.getElementById("canonicalLink");
         if (canEl) canEl.setAttribute("href", canonical);
         setMeta("name", "description", desc);
         setMeta("property", "og:title", "MODERNO | " + p.name);
         setMeta("property", "og:description", desc);
-        setMeta("property", "og:image", p.img);
+        setMeta("property", "og:image", imageUrl);
         setMeta("property", "og:url", canonical);
         setMeta("name", "twitter:title", "MODERNO | " + p.name);
         setMeta("name", "twitter:description", desc);
-        setMeta("name", "twitter:image", p.img);
+        setMeta("name", "twitter:image", imageUrl);
 
         var ld = {
             "@context": "https://schema.org/",
             "@type": "Product",
             "name": p.name,
-            "image": [p.img],
+            "image": [imageUrl],
             "description": p.features.join(", "),
             "sku": p.id,
             "brand": { "@type": "Brand", "name": "Moderno" },
@@ -961,6 +1002,22 @@
     function wireEvents() {
         document.getElementById("cartBtn").addEventListener("click", openCart);
         document.getElementById("closeCart").addEventListener("click", closeCart);
+
+        // Header search: jump to the on-page search on the home page, otherwise link to it.
+        var navSearchBtn = document.getElementById("navSearchBtn");
+        if (navSearchBtn) {
+            navSearchBtn.addEventListener("click", function () {
+                closeMenu();
+                var input = document.getElementById("watchSearch");
+                if (input) {
+                    var section = document.getElementById("findStore");
+                    if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
+                    setTimeout(function () { input.focus(); }, 320);
+                } else {
+                    location.href = "index.html#findStore";
+                }
+            });
+        }
         document.getElementById("overlay").addEventListener("click", function () { closeCart(); closeModal(); closeAuth(); closeSamay(); });
         document.getElementById("modalClose").addEventListener("click", closeModal);
         document.getElementById("modalAdd").addEventListener("click", function () { if (modalProductId) addToCart(modalProductId); });
@@ -1075,5 +1132,12 @@
         wireSamay();
         wireSearch();
         initStoreMap();
+        wireFilterToggle();
+
+        // Arriving via the header search link from another page: focus the search field.
+        if (location.hash === "#findStore") {
+            var hashInput = document.getElementById("watchSearch");
+            if (hashInput) setTimeout(function () { hashInput.focus(); }, 400);
+        }
     });
 })();

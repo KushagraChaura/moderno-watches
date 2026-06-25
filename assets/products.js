@@ -20,7 +20,7 @@ const PRODUCTS = [
     "gender": "Men",
     "dialShape": "Round",
     "strapColor": "Black",
-    "img": "https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-chrono-carbon.png",
     "features": [
       "Matte polycarbon case",
       "Japanese quartz movement",
@@ -46,7 +46,7 @@ const PRODUCTS = [
     "gender": "Unisex",
     "dialShape": "Round",
     "strapColor": "Silver",
-    "img": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-steel-silver.png",
     "features": [
       "6.8mm ultra-slim case",
       "Stainless steel mesh band",
@@ -72,7 +72,7 @@ const PRODUCTS = [
     "gender": "Men",
     "dialShape": "Round",
     "strapColor": "Brown",
-    "img": "https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-skeleton.png",
     "features": [
       "Self-winding automatic",
       "Exposed skeleton dial",
@@ -98,7 +98,7 @@ const PRODUCTS = [
     "gender": "Women",
     "dialShape": "Round",
     "strapColor": "Rose",
-    "img": "https://images.unsplash.com/photo-1434056886845-dac89ffe9b56?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-rose-women.png",
     "features": [
       "Rose-gold PVD coating",
       "Genuine leather strap",
@@ -124,7 +124,7 @@ const PRODUCTS = [
     "gender": "Men",
     "dialShape": "Tonneau",
     "strapColor": "Black",
-    "img": "https://images.unsplash.com/photo-1508057198894-247b23fe5ade?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-chrono-carbon.png",
     "features": [
       "Triple-dial chronograph",
       "Forged carbon fibre case",
@@ -150,7 +150,7 @@ const PRODUCTS = [
     "gender": "Men",
     "dialShape": "Round",
     "strapColor": "Gold",
-    "img": "https://images.unsplash.com/photo-1533139502658-0198f920d8e8?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-gold-lux.png",
     "features": [
       "18k gold-plated bezel",
       "Sunray black dial",
@@ -175,7 +175,7 @@ const PRODUCTS = [
     "gender": "Men",
     "dialShape": "Round",
     "strapColor": "Blue",
-    "img": "https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-diver-blue.png",
     "features": [
       "Unidirectional dive bezel",
       "200m water resistance",
@@ -201,7 +201,7 @@ const PRODUCTS = [
     "gender": "Women",
     "dialShape": "Round",
     "strapColor": "White",
-    "img": "https://images.unsplash.com/photo-1612817159949-195b6eb9e31a?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-cream-classic.png",
     "features": [
       "Cream sunburst dial",
       "Slim 7mm profile",
@@ -227,7 +227,7 @@ const PRODUCTS = [
     "gender": "Men",
     "dialShape": "Square",
     "strapColor": "Black",
-    "img": "https://images.unsplash.com/photo-1623998021446-45cd9b269056?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-square-dial.png",
     "features": [
       "All-black stealth finish",
       "Tachymeter bezel",
@@ -253,7 +253,7 @@ const PRODUCTS = [
     "gender": "Unisex",
     "dialShape": "Round",
     "strapColor": "Green",
-    "img": "https://images.unsplash.com/photo-1539874754764-5a96559165b0?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-green-field.png",
     "features": [
       "Military field dial",
       "Green canvas strap",
@@ -279,7 +279,7 @@ const PRODUCTS = [
     "gender": "Women",
     "dialShape": "Round",
     "strapColor": "Silver",
-    "img": "https://images.unsplash.com/photo-1774095906774-3ac476493d4c?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-rose-women.png",
     "features": [
       "Mother-of-pearl dial",
       "Petite 32mm case",
@@ -304,7 +304,7 @@ const PRODUCTS = [
     "gender": "Unisex",
     "dialShape": "Round",
     "strapColor": "Silver",
-    "img": "https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-steel-silver.png",
     "features": [
       "Minimalist grey dial",
       "Lightweight 38g case",
@@ -330,7 +330,7 @@ const PRODUCTS = [
     "gender": "Men",
     "dialShape": "Round",
     "strapColor": "Blue",
-    "img": "https://images.unsplash.com/photo-1509048191080-d2984bad6ae5?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-diver-blue.png",
     "features": [
       "Deep blue sunray dial",
       "Exhibition caseback",
@@ -356,7 +356,7 @@ const PRODUCTS = [
     "gender": "Men",
     "dialShape": "Tonneau",
     "strapColor": "Silver",
-    "img": "https://images.unsplash.com/photo-1587836374828-4dbafa94cf0e?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-chrono-carbon.png",
     "features": [
       "Brushed titanium case",
       "Dual sub-dials",
@@ -382,7 +382,7 @@ const PRODUCTS = [
     "gender": "Men",
     "dialShape": "Round",
     "strapColor": "Black",
-    "img": "https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-chrono-carbon.png",
     "features": [
       "Jet-black sunburst dial",
       "Lightweight polycarbon case",
@@ -408,7 +408,7 @@ const PRODUCTS = [
     "gender": "Women",
     "dialShape": "Round",
     "strapColor": "Rose",
-    "img": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-rose-women.png",
     "features": [
       "Rose-tinted sunray dial",
       "Slim 6.5mm profile",
@@ -434,7 +434,7 @@ const PRODUCTS = [
     "gender": "Men",
     "dialShape": "Round",
     "strapColor": "Brown",
-    "img": "https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-dress-black.png",
     "features": [
       "Self-winding automatic",
       "Cognac leather strap",
@@ -460,7 +460,7 @@ const PRODUCTS = [
     "gender": "Women",
     "dialShape": "Round",
     "strapColor": "White",
-    "img": "https://images.unsplash.com/photo-1434056886845-dac89ffe9b56?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-cream-classic.png",
     "features": [
       "Soft white lacquer dial",
       "Petite 33mm case",
@@ -485,7 +485,7 @@ const PRODUCTS = [
     "gender": "Men",
     "dialShape": "Tonneau",
     "strapColor": "Blue",
-    "img": "https://images.unsplash.com/photo-1508057198894-247b23fe5ade?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-chrono-carbon.png",
     "features": [
       "Motorsport chronograph",
       "Tonneau-shaped case",
@@ -511,7 +511,7 @@ const PRODUCTS = [
     "gender": "Unisex",
     "dialShape": "Square",
     "strapColor": "Brown",
-    "img": "https://images.unsplash.com/photo-1533139502658-0198f920d8e8?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-square-dial.png",
     "features": [
       "Square field dial",
       "Khaki canvas strap",
@@ -537,7 +537,7 @@ const PRODUCTS = [
     "gender": "Unisex",
     "dialShape": "Round",
     "strapColor": "Silver",
-    "img": "https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-steel-silver.png",
     "features": [
       "Icy silver-white dial",
       "Brushed steel bracelet",
@@ -563,7 +563,7 @@ const PRODUCTS = [
     "gender": "Men",
     "dialShape": "Round",
     "strapColor": "Black",
-    "img": "https://images.unsplash.com/photo-1612817159949-195b6eb9e31a?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-dress-black.png",
     "features": [
       "Deep black lacquer dial",
       "Self-winding automatic",
@@ -588,7 +588,7 @@ const PRODUCTS = [
     "gender": "Women",
     "dialShape": "Square",
     "strapColor": "Silver",
-    "img": "https://images.unsplash.com/photo-1623998021446-45cd9b269056?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-square-dial.png",
     "features": [
       "Square mother-of-pearl dial",
       "Petite 32mm case",
@@ -614,7 +614,7 @@ const PRODUCTS = [
     "gender": "Men",
     "dialShape": "Round",
     "strapColor": "Blue",
-    "img": "https://images.unsplash.com/photo-1539874754764-5a96559165b0?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-diver-blue.png",
     "features": [
       "Cobalt-blue dive dial",
       "200m water resistance",
@@ -640,7 +640,7 @@ const PRODUCTS = [
     "gender": "Women",
     "dialShape": "Round",
     "strapColor": "Brown",
-    "img": "https://images.unsplash.com/photo-1774095906774-3ac476493d4c?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-cream-classic.png",
     "features": [
       "Warm champagne dial",
       "Tan leather strap",
@@ -665,7 +665,7 @@ const PRODUCTS = [
     "gender": "Unisex",
     "dialShape": "Round",
     "strapColor": "Black",
-    "img": "https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-chrono-carbon.png",
     "features": [
       "Graphite grey dial",
       "Lightweight everyday case",
@@ -691,7 +691,7 @@ const PRODUCTS = [
     "gender": "Men",
     "dialShape": "Round",
     "strapColor": "Gold",
-    "img": "https://images.unsplash.com/photo-1509048191080-d2984bad6ae5?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-gold-lux.png",
     "features": [
       "Gold-tone sunray dial",
       "Polished steel bracelet",
@@ -717,7 +717,7 @@ const PRODUCTS = [
     "gender": "Women",
     "dialShape": "Round",
     "strapColor": "Gold",
-    "img": "https://images.unsplash.com/photo-1587836374828-4dbafa94cf0e?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-rose-women.png",
     "features": [
       "Gold-plated slim case",
       "Champagne sunray dial",
@@ -742,7 +742,7 @@ const PRODUCTS = [
     "gender": "Men",
     "dialShape": "Tonneau",
     "strapColor": "Green",
-    "img": "https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-green-field.png",
     "features": [
       "Rugged 45mm case",
       "Olive rubber strap",
@@ -768,7 +768,7 @@ const PRODUCTS = [
     "gender": "Unisex",
     "dialShape": "Round",
     "strapColor": "Silver",
-    "img": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80",
+    "img": "assets/img/watch-steel-silver.png",
     "features": [
       "Sunray silver dial",
       "Adventure-ready canvas strap",

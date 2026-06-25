@@ -25,7 +25,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 BASE_URL = "https://kushagrachaura.github.io/moderno-watches"
 
 # Bump to invalidate cached CSS/JS after a deploy.
-CACHE_BUST = "7"
+CACHE_BUST = "8"
 
 CHECK_ICON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
               'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'
@@ -181,11 +181,13 @@ def write_product_pages(products):
                        f"{p['movement']} movement and {p['water']} water resistance. "
                        + ", ".join(p["features"]) + f". ${p['price']}.")
         availability = "https://schema.org/OutOfStock" if p.get("soldOut") else "https://schema.org/InStock"
+        # Product images are stored as relative paths; SEO meta needs absolute URLs.
+        image_url = p["img"] if p["img"].startswith("http") else f"{BASE_URL}/{p['img']}"
         product_ld = {
             "@context": "https://schema.org/",
             "@type": "Product",
             "name": p["name"],
-            "image": [p["img"]],
+            "image": [image_url],
             "description": ", ".join(p["features"]),
             "sku": p["id"],
             "brand": {"@type": "Brand", "name": "Moderno"},
@@ -208,7 +210,7 @@ def write_product_pages(products):
             ],
         }
 
-        html = head(title, description, canonical, p["img"], [product_ld, breadcrumb_ld])
+        html = head(title, description, canonical, image_url, [product_ld, breadcrumb_ld])
         html += (
             '    <nav class="breadcrumb" aria-label="Breadcrumb">\n'
             '        <a href="index.html">Home</a> / <a href="shop.html">Shop</a> / '

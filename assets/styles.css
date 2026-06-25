@@ -231,8 +231,8 @@ body.menu-open .mobile-menu { opacity: 1; pointer-events: auto; }
     align-items: center;
     padding: 80px var(--gutter);
     position: relative;
-    background: linear-gradient(to right, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.5) 45%, rgba(0,0,0,0.15) 100%),
-                url('https://images.unsplash.com/photo-1619134778706-7015533a6150?auto=format&fit=crop&w=1920&q=80') no-repeat center center/cover;
+    background: linear-gradient(to right, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.55) 45%, rgba(0,0,0,0.15) 100%),
+                url('img/hero-watch.png') no-repeat center center/cover;
 }
 
 .hero-content { max-width: 620px; }
@@ -1061,6 +1061,61 @@ footer ul li a:hover { color: #fff; }
 .store-map .leaflet-popup-content { font-family: var(--font-ui); font-size: 12px; color: #111; }
 .map-note { font-size: 11px; color: var(--muted); margin-top: 10px; letter-spacing: 0.03em; }
 
+/* Filters toggle (shop page) — filters collapsed behind a button by default */
+.filter-bar {
+    max-width: 1400px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.filter-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: #fff;
+    background: transparent;
+    border: 1px solid #2c2c2c;
+    padding: 11px 20px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.25s, color 0.25s, border-color 0.25s;
+}
+.filter-toggle svg { width: 15px; height: 15px; transition: color 0.25s; }
+.filter-toggle:hover { border-color: #555; }
+.filter-toggle.open { background: var(--white); color: #000; border-color: var(--white); }
+.filter-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--accent);
+    color: #000;
+    font-size: 10px;
+    font-weight: 800;
+}
+.filters[hidden] { display: none; }
+/* Smooth reveal of the collapsible panel */
+.filters:not([hidden]) { animation: filtersIn 0.28s ease; }
+@keyframes filtersIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Header search button */
+.icon-btn-search svg { width: 16px; height: 16px; }
+
+/* Find section heading prominence */
+.find-section .section-head h2 { position: relative; }
+
 /* Mobile */
 @media (max-width: 900px) {
     .find-grid { grid-template-columns: 1fr; gap: 32px; }
@@ -1074,6 +1129,8 @@ footer ul li a:hover { color: #fff; }
 @media (max-width: 768px) {
     .nav-links { display: none; }
     .hamburger { display: flex; }
+    .icon-btn-search span { display: none; }
+    .icon-btn-search { padding: 9px 11px; }
     .value-strip { grid-template-columns: 1fr 1fr; }
     .value-item:nth-child(2) { border-right: none; }
     .value-item:nth-child(1), .value-item:nth-child(2) { border-bottom: 1px solid var(--line); }

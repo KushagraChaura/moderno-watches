@@ -12,19 +12,18 @@
     <meta property="og:title" content="MODERNO | Design-Led Timepieces">
     <meta property="og:description" content="Lightweight monochromatic timepieces engineered for everyday wear.">
     <meta property="og:url" content="https://kushagrachaura.github.io/moderno-watches/">
-    <meta property="og:image" content="https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=1200&q=80">
+    <meta property="og:image" content="https://kushagrachaura.github.io/moderno-watches/assets/img/hero-watch.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="MODERNO | Design-Led Timepieces">
     <meta name="twitter:description" content="Lightweight monochromatic timepieces engineered for everyday wear.">
-    <meta name="twitter:image" content="https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=1200&q=80">
+    <meta name="twitter:image" content="https://kushagrachaura.github.io/moderno-watches/assets/img/hero-watch.png">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='black'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M16 11 V16 H20' fill='none' stroke='%23d8b15a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://images.unsplash.com">
-    <link rel="preload" as="image" href="https://images.unsplash.com/photo-1619134778706-7015533a6150?auto=format&fit=crop&w=1920&q=80">
+    <link rel="preload" as="image" href="assets/img/hero-watch.png">
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-    <link rel="stylesheet" href="assets/styles.css?v=7">
+    <link rel="stylesheet" href="assets/styles.css?v=8">
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Moderno","url":"https://kushagrachaura.github.io/moderno-watches/","logo":"https://kushagrachaura.github.io/moderno-watches/","description":"Design-led timepieces engineered in Milan.","sameAs":[]}</script>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"MODERNO","url":"https://kushagrachaura.github.io/moderno-watches/"}</script>
 </head>
@@ -73,7 +72,7 @@
 
     <section class="categories">
         <a href="shop.html?series=Ultra Thin" class="cat-block">
-            <img src="https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?auto=format&fit=crop&w=800&q=80" alt="Ultra Thin Series" loading="lazy">
+            <img src="assets/img/watch-steel-silver.png" alt="Ultra Thin Series" loading="lazy">
             <div class="cat-overlay"></div>
             <div class="cat-text">
                 <h2>Ultra Thin Series</h2>
@@ -81,13 +80,38 @@
             </div>
         </a>
         <a href="shop.html?series=Automatico" class="cat-block">
-            <img src="https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=800&q=80" alt="Skeleton Automatic" loading="lazy">
+            <img src="assets/img/watch-skeleton.png" alt="Skeleton Automatic" loading="lazy">
             <div class="cat-overlay"></div>
             <div class="cat-text">
                 <h2>Skeleton Automatic</h2>
                 <span class="label">View Mechanical Precision &rarr;</span>
             </div>
         </a>
+    </section>
+
+    <section class="section find-section" id="findStore">
+        <div class="section-head">
+            <div class="top">
+                <h2>Find Your Moderno</h2>
+                <a href="shop.html" class="link">Browse Full Shop &rarr;</a>
+            </div>
+            <p class="section-sub">Search the full collection live, or visit one of our flagship boutiques in person.</p>
+        </div>
+        <div class="find-grid">
+            <div class="find-search">
+                <label class="filter-label" for="watchSearch">Search Watches</label>
+                <div class="search-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="search" id="watchSearch" placeholder="Search by name, style, colour…" autocomplete="off" aria-label="Search watches">
+                </div>
+                <ul class="search-results" id="searchResults" aria-live="polite"></ul>
+            </div>
+            <div class="find-map">
+                <label class="filter-label">Visit A Boutique</label>
+                <div id="storeMap" class="store-map"></div>
+                <p class="map-note">Flagship locations shown are placeholders — final store addresses coming soon.</p>
+            </div>
+        </div>
     </section>
 
     <section class="section">
@@ -114,7 +138,7 @@
 
     <section class="why">
         <div class="why-media">
-            <img src="https://images.unsplash.com/photo-1495856458515-0637185db551?auto=format&fit=crop&w=900&q=80" alt="Watchmaking craftsmanship" loading="lazy">
+            <img src="assets/img/watch-gold-lux.png" alt="Watchmaking craftsmanship" loading="lazy">
         </div>
         <div class="why-content">
             <span class="label eyebrow">Why Moderno</span>
@@ -140,30 +164,6 @@
         </div>
     </section>
 
-    <section class="section find-section" id="find">
-        <div class="section-head">
-            <div class="top">
-                <h2>Find Your Moderno</h2>
-            </div>
-            <p class="section-sub">Search the full collection, or visit one of our flagship boutiques in person.</p>
-        </div>
-        <div class="find-grid">
-            <div class="find-search">
-                <label class="filter-label" for="watchSearch">Search Watches</label>
-                <div class="search-box">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-                    <input type="search" id="watchSearch" placeholder="Search by name, style, colour…" autocomplete="off" aria-label="Search watches">
-                </div>
-                <ul class="search-results" id="searchResults" aria-live="polite"></ul>
-            </div>
-            <div class="find-map">
-                <label class="filter-label">Visit A Boutique</label>
-                <div id="storeMap" class="store-map"></div>
-                <p class="map-note">Flagship locations shown are placeholders — final store addresses coming soon.</p>
-            </div>
-        </div>
-    </section>
-
     <section class="newsletter">
         <span class="label eyebrow">Inside Brand</span>
         <h2>Join The Inside Brand</h2>
@@ -181,7 +181,7 @@
     <!-- footer, cart drawer, modal & toast are injected by app.js -->
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-    <script src="assets/products.js?v=7"></script>
-    <script src="assets/app.js?v=7"></script>
+    <script src="assets/products.js?v=8"></script>
+    <script src="assets/app.js?v=8"></script>
 </body>
 </html>
