@@ -1144,3 +1144,221 @@ footer ul li a:hover { color: #fff; }
     .value-strip { grid-template-columns: 1fr; }
     .value-item { border-right: none; border-bottom: 1px solid var(--line); }
 }
+
+/* ===========================================================================
+   Launch video ad — cinematic in-browser player (Ken Burns + crossfades)
+   =========================================================================== */
+.ad-reel {
+    position: relative;
+    width: 100%;
+    margin: 0 auto;
+    aspect-ratio: 16 / 9;
+    max-height: 80vh;
+    overflow: hidden;
+    background: #000;
+    border-bottom: 1px solid var(--line);
+    isolation: isolate;
+}
+
+/* Stacked footage frames; only .active is visible (crossfade between them). */
+.ad-stage { position: absolute; inset: 0; }
+.ad-scene {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+    will-change: opacity;
+}
+.ad-scene.active { opacity: 1; }
+.ad-scene img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform: scale(1.05);
+}
+/* Ken Burns: slow zoom/pan while a scene is on screen (paused with the reel). */
+.ad-scene.active img { animation: adKenA 7s ease-out both; }
+.ad-scene:nth-child(2).active img { animation-name: adKenB; }
+.ad-scene:nth-child(3).active img { animation-name: adKenC; }
+.ad-scene:nth-child(4).active img { animation-name: adKenD; }
+.ad-scene:nth-child(5).active img { animation-name: adKenE; }
+.ad-reel:not(.playing) .ad-scene img { animation-play-state: paused; }
+
+@keyframes adKenA { from { transform: scale(1.02); }            to { transform: scale(1.16); } }
+@keyframes adKenB { from { transform: scale(1.18) translate(2%, 1%); }  to { transform: scale(1.04) translate(-1%, -1%); } }
+@keyframes adKenC { from { transform: scale(1.04) translate(-3%, 0); }  to { transform: scale(1.18) translate(2%, -2%); } }
+@keyframes adKenD { from { transform: scale(1.16) translate(3%, 2%); }  to { transform: scale(1.05) translate(-2%, 0); } }
+@keyframes adKenE { from { transform: scale(1.05); }            to { transform: scale(1.14) translate(-1%, -1%); } }
+
+/* Text scrim — darkens the left/bottom so the overlay copy stays readable. */
+.ad-reel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(90deg, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.5) 34%, rgba(0,0,0,0) 62%),
+        linear-gradient(0deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 40%);
+    z-index: 1;
+}
+
+/* "video ad" badge */
+.ad-flag {
+    position: absolute;
+    top: 18px;
+    right: 20px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid rgba(216,177,90,0.5);
+    border-radius: 40px;
+    color: var(--accent);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 700;
+    backdrop-filter: blur(6px);
+}
+.ad-flag .ad-rec {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #e0563f;
+    box-shadow: 0 0 8px #e0563f;
+    animation: adRec 1.4s ease-in-out infinite;
+}
+@keyframes adRec { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+/* Overlay copy, sitting in the dark negative space on the left. */
+.ad-overlay {
+    position: absolute;
+    z-index: 3;
+    left: clamp(20px, 6vw, 80px);
+    top: 50%;
+    transform: translateY(-50%);
+    max-width: min(46%, 520px);
+}
+.ad-overlay .ad-eyebrow { color: var(--accent); display: inline-block; margin-bottom: 14px; }
+.ad-headline {
+    font-size: clamp(30px, 5.2vw, 64px);
+    line-height: 1.02;
+    margin-bottom: 14px;
+    text-shadow: 0 2px 30px rgba(0,0,0,0.6);
+}
+.ad-caption {
+    color: #e9e9e9;
+    font-size: clamp(14px, 1.6vw, 18px);
+    max-width: 30em;
+    margin-bottom: 26px;
+    min-height: 2.6em;
+}
+.ad-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+.ad-cta .btn-stark, .ad-cta .btn-outline { padding: 13px 28px; }
+.ad-cta .btn-outline { background: rgba(0,0,0,0.3); }
+
+/* Entrance reveal for the overlay copy (staggered). */
+.ad-overlay.animate .ad-eyebrow { animation: adRise 0.7s ease both; }
+.ad-overlay.animate .ad-headline { animation: adRise 0.8s ease 0.12s both; }
+.ad-overlay.animate .ad-cta { animation: adRise 0.8s ease 0.36s both; }
+.ad-caption { animation: adRise 0.7s ease both; }
+@keyframes adRise {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Controls bar (bottom): play/pause, replay, decorative mute. */
+.ad-controls {
+    position: absolute;
+    z-index: 4;
+    left: 0; right: 0; bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px clamp(18px, 4vw, 34px) 18px;
+}
+.ad-btn {
+    width: 38px; height: 38px;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(0,0,0,0.42);
+    color: #fff;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: border-color 0.25s, color 0.25s, background 0.25s;
+}
+.ad-btn:hover { border-color: var(--accent); color: var(--accent); }
+.ad-btn svg { width: 17px; height: 17px; }
+/* play/pause icon swap driven by the playing state */
+.ad-btn .ic-pause { display: none; }
+.ad-reel.playing .ad-play .ic-play { display: none; }
+.ad-reel.playing .ad-play .ic-pause { display: block; }
+/* mute icon swap */
+.ad-mute .ic-muted { display: none; }
+.ad-mute.muted .ic-sound { display: none; }
+.ad-mute.muted .ic-muted { display: block; }
+
+/* Progress bar — one segment per scene, the active one fills over its run. */
+.ad-progress {
+    position: absolute;
+    z-index: 4;
+    left: clamp(18px, 4vw, 34px);
+    right: clamp(18px, 4vw, 34px);
+    bottom: 64px;
+    display: flex;
+    gap: 6px;
+}
+.ad-bar {
+    position: relative;
+    flex: 1 1 0;
+    height: 3px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.2);
+    overflow: hidden;
+}
+.ad-bar i {
+    position: absolute;
+    inset: 0;
+    width: 0;
+    background: var(--accent);
+    border-radius: 3px;
+}
+.ad-bar.filled i { width: 100%; }
+.ad-bar.active i { animation: adFill 3.5s linear forwards; }
+.ad-reel:not(.playing) .ad-bar.active i { animation-play-state: paused; }
+@keyframes adFill { from { width: 0; } to { width: 100%; } }
+
+/* Reduced motion / no-JS fallback: a single static hero frame, no controls. */
+.ad-reel.reduced .ad-controls,
+.ad-reel.reduced .ad-progress,
+.ad-reel.reduced .ad-flag { display: none; }
+.ad-reel.reduced .ad-scene img { transform: none; animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .ad-scene { transition: none; }
+    .ad-scene img { transform: none !important; }
+    .ad-reel .ad-controls, .ad-reel .ad-progress, .ad-reel .ad-flag { display: none; }
+}
+
+@media (max-width: 768px) {
+    .ad-reel { aspect-ratio: 4 / 5; max-height: none; }
+    .ad-reel::after {
+        background:
+            linear-gradient(0deg, rgba(0,0,0,0.88) 4%, rgba(0,0,0,0.35) 40%, rgba(0,0,0,0.1) 70%);
+    }
+    .ad-overlay {
+        top: auto;
+        bottom: 78px;
+        transform: none;
+        left: clamp(18px, 6vw, 40px);
+        right: clamp(18px, 6vw, 40px);
+        max-width: none;
+    }
+    .ad-caption { min-height: 0; }
+    .ad-progress { bottom: 58px; }
+}

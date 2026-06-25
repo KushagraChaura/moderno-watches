@@ -25,7 +25,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 BASE_URL = "https://kushagrachaura.github.io/moderno-watches"
 
 # Bump to invalidate cached CSS/JS after a deploy.
-CACHE_BUST = "8"
+CACHE_BUST = "9"
 
 CHECK_ICON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
               'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'

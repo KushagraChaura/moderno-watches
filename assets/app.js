@@ -1113,6 +1113,111 @@
         });
     }
 
+    // ---------- Launch video ad (cinematic in-browser reel on the Shop page) ----------
+    // Cycles 4 generated gold/black frames + a closing CTA scene with Ken Burns
+    // motion and crossfades. Autoplays muted/looping; pauses when the tab is
+    // hidden or the user hits pause. Falls back to a single static hero frame
+    // when prefers-reduced-motion is set. No-ops on pages without #launchAd.
+    function initLaunchAd() {
+        var reel = document.getElementById("launchAd");
+        if (!reel) return;
+
+        var scenes = Array.prototype.slice.call(reel.querySelectorAll(".ad-scene"));
+        var bars = Array.prototype.slice.call(reel.querySelectorAll(".ad-bar"));
+        var captionEl = reel.querySelector(".ad-caption");
+        var playBtn = reel.querySelector(".ad-play");
+        var replayBtn = reel.querySelector(".ad-replay");
+        var muteBtn = reel.querySelector(".ad-mute");
+        if (scenes.length === 0) return;
+
+        var captions = [
+            "Where precision meets pure gold.",
+            "Every detail, obsessively finished.",
+            "Light that traces your every move.",
+            "Crafted for those who arrive in time.",
+            "The Halo Shine — now launching."
+        ];
+        var SCENE_MS = 3500;
+        var total = scenes.length;
+        var idx = 0;
+        var timer = null;
+        var playing = false;
+
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        function showScene(i) {
+            for (var n = 0; n < total; n++) {
+                scenes[n].classList.toggle("active", n === i);
+                if (bars[n]) {
+                    bars[n].classList.toggle("filled", n < i);
+                    bars[n].classList.toggle("active", n === i);
+                }
+            }
+            if (captionEl && captions[i]) {
+                captionEl.textContent = captions[i];
+                // Re-trigger the caption fade by restarting its animation.
+                captionEl.style.animation = "none";
+                void captionEl.offsetWidth;
+                captionEl.style.animation = "";
+            }
+            // Restart the active progress bar fill (element is reused on loop).
+            var fill = bars[i] && bars[i].querySelector("i");
+            if (fill) { fill.style.animation = "none"; void fill.offsetWidth; fill.style.animation = ""; }
+        }
+
+        function advance() {
+            idx = (idx + 1) % total;
+            showScene(idx);
+        }
+
+        function startTimer() {
+            clearInterval(timer);
+            timer = setInterval(advance, SCENE_MS);
+        }
+
+        function play() {
+            if (reduce) return;
+            playing = true;
+            reel.classList.add("playing");
+            if (playBtn) { playBtn.setAttribute("aria-pressed", "true"); playBtn.setAttribute("aria-label", "Pause ad"); }
+            startTimer();
+        }
+        function pause() {
+            playing = false;
+            reel.classList.remove("playing");
+            if (playBtn) { playBtn.setAttribute("aria-pressed", "false"); playBtn.setAttribute("aria-label", "Play ad"); }
+            clearInterval(timer);
+        }
+        function restart() {
+            idx = 0;
+            showScene(0);
+            if (!reduce) play();
+        }
+
+        if (playBtn) playBtn.addEventListener("click", function () { playing ? pause() : play(); });
+        if (replayBtn) replayBtn.addEventListener("click", restart);
+        if (muteBtn) muteBtn.addEventListener("click", function () {
+            var nowMuted = muteBtn.getAttribute("aria-pressed") !== "true";
+            muteBtn.setAttribute("aria-pressed", nowMuted ? "true" : "false");
+            muteBtn.classList.toggle("muted", nowMuted);
+            muteBtn.setAttribute("aria-label", (nowMuted ? "Unmute" : "Mute") + " ad (decorative — this ad has no audio)");
+        });
+
+        // Pause while the tab is hidden; resume if it was playing.
+        document.addEventListener("visibilitychange", function () {
+            if (document.hidden) { clearInterval(timer); }
+            else if (playing && !reduce) { startTimer(); }
+        });
+
+        if (reduce) {
+            reel.classList.add("reduced");
+            showScene(0);
+        } else {
+            showScene(0);
+            play();
+        }
+    }
+
     // ---------- Init ----------
     document.addEventListener("DOMContentLoaded", function () {
         injectChrome();
@@ -1133,6 +1238,7 @@
         wireSearch();
         initStoreMap();
         wireFilterToggle();
+        initLaunchAd();
 
         // Arriving via the header search link from another page: focus the search field.
         if (location.hash === "#findStore") {
