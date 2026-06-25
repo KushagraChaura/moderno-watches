@@ -1040,6 +1040,54 @@ footer ul li a:hover { color: #fff; }
 .samay-rec-price { font-size: 16px; font-weight: 700; color: var(--accent); }
 .samay-restart { width: 100%; justify-content: center; padding: 12px 20px; }
 
+/* Per-pick "why this matched" line */
+.samay-rec-why {
+    font-size: 11px;
+    color: var(--accent);
+    line-height: 1.4;
+    margin-top: 1px;
+}
+
+/* Running conversation thread (what the user has said so far) */
+.samay-thread { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.samay-bubble {
+    align-self: flex-end;
+    max-width: 88%;
+    background: var(--accent-soft);
+    color: #f4e7c6;
+    border: 1px solid var(--line);
+    border-radius: 12px 12px 2px 12px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+/* Graceful relaxation note when no exact match exists */
+.samay-relax {
+    font-size: 13px;
+    color: #ecd596;
+    background: rgba(216, 177, 90, 0.08);
+    border: 1px solid rgba(216, 177, 90, 0.3);
+    border-radius: 6px;
+    padding: 9px 12px;
+    margin-bottom: 14px;
+    line-height: 1.5;
+}
+
+/* Single targeted follow-up question */
+.samay-followup {
+    border-top: 1px solid var(--line);
+    margin-bottom: 18px;
+    padding-top: 14px;
+}
+.samay-fu-q { font-size: 13px; color: #d8d8d8; margin-bottom: 10px; }
+.samay-fu-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.samay-fu-chip { text-transform: none; letter-spacing: 0.03em; font-size: 12px; }
+
+/* Continue-the-conversation block under results */
+.samay-continue { margin-top: 4px; }
+.samay-continue .samay-actions { margin-top: 4px; }
+
 /* Find section — search (left) + store map (right) */
 .find-grid {
     max-width: 1400px;
