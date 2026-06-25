@@ -17,6 +17,7 @@
     var userSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
     var sparkleSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M19 14l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/></svg>';
     var searchSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>';
+    var gearSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
 
     // ---------- Shared chrome (nav + footer + drawer + modal + toast) ----------
     function currentPage() {
@@ -157,9 +158,13 @@
                     '<button class="modal-close" id="samayClose" aria-label="Close">' + closeSvg + '</button>' +
                     '<div class="samay-head">' +
                         '<span class="samay-avatar">' + sparkleSvg + '</span>' +
-                        '<div>' +
+                        '<div class="samay-head-text">' +
                             '<span class="label eyebrow">Watch Concierge</span>' +
                             '<h3 id="samayTitle">Samay</h3>' +
+                        '</div>' +
+                        '<div class="samay-head-tools">' +
+                            '<span class="samay-status off" id="samayStatus">AI: Offline rules</span>' +
+                            '<button class="samay-gear" id="samayGear" aria-label="Connect AI (Gemini) settings">' + gearSvg + '</button>' +
                         '</div>' +
                     '</div>' +
                     '<div class="samay-body" id="samayBody"></div>' +
@@ -779,7 +784,130 @@
     ];
     // step/answers drive the guided quiz; criteria/thread power the free-text
     // conversation (multi-turn memory + a running thread of what the user said).
-    var samayState = { step: 0, answers: {}, criteria: {}, thread: [] };
+    // aiHistory holds the multi-turn user/model turns sent to Gemini (AI path).
+    var samayState = { step: 0, answers: {}, criteria: {}, thread: [], aiHistory: [] };
+
+    // ---------- Samay AI (bring-your-own-key, 100% client-side Google Gemini) ----------
+    // The key lives ONLY in this browser's localStorage and is sent directly to
+    // Google's Generative Language API from the client. It is never logged, never
+    // bundled, and never sent anywhere else. When absent (or the API fails) Samay
+    // transparently falls back to the rule-based engine above.
+    var GEMINI_KEY_STORE = "moderno_gemini_key";
+    var GEMINI_MODEL = "gemini-1.5-flash";
+    var GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models/";
+
+    function samayGetKey() {
+        try { return (localStorage.getItem(GEMINI_KEY_STORE) || "").trim(); } catch (e) { return ""; }
+    }
+    function samaySetKey(k) {
+        try { localStorage.setItem(GEMINI_KEY_STORE, k); } catch (e) {}
+    }
+    function samayClearKey() {
+        try { localStorage.removeItem(GEMINI_KEY_STORE); } catch (e) {}
+    }
+    function samayHasKey() { return !!samayGetKey(); }
+
+    // Reflect connection state in the small header pill.
+    function samayUpdateStatus() {
+        var el = document.getElementById("samayStatus");
+        if (!el) return;
+        if (samayHasKey()) {
+            el.textContent = "AI: Gemini";
+            el.classList.add("on"); el.classList.remove("off");
+        } else {
+            el.textContent = "AI: Offline rules";
+            el.classList.add("off"); el.classList.remove("on");
+        }
+    }
+
+    // Compact catalogue projection sent to Gemini for grounding (no long copy).
+    function samayCatalogue() {
+        return PRODUCTS.map(function (p) {
+            return {
+                id: p.id, name: p.name, price: p.price, gender: p.gender,
+                series: p.series, size: p.size, dialShape: p.dialShape,
+                strapColor: p.strapColor, movement: p.movement, strap: p.strap,
+                style: p.style, tag: p.tag || "", soldOut: !!p.soldOut
+            };
+        });
+    }
+
+    // Call Google Gemini (generateContent) with structured JSON output, grounded
+    // in the catalogue. Returns a Promise resolving to { reply, picks:[{p,reason}] }.
+    // Rejects on any failure (no key, network, HTTP error, malformed/zero picks).
+    function samayAskGemini(userText, history) {
+        var key = samayGetKey();
+        if (!key) return Promise.reject(new Error("no-key"));
+        var url = GEMINI_BASE + GEMINI_MODEL + ":generateContent?key=" + encodeURIComponent(key);
+
+        var sys = "You are Samay, a warm, concise watch concierge for the Moderno store. " +
+            "Recommend ONLY watches from the provided catalogue JSON — match shoppers by id. " +
+            "Never invent products, ids, prices, specs, or links, and never recommend any watch whose " +
+            "soldOut is true. Choose at most 3 picks that best fit the shopper's request, each with a short, " +
+            "specific reason grounded in the catalogue fields. Keep your reply friendly and under ~50 words. " +
+            "If the request is vague, make sensible suggestions and gently ask one clarifying question in the reply. " +
+            "Catalogue (JSON): " + JSON.stringify(samayCatalogue());
+
+        var contents = [];
+        (history || []).forEach(function (h) {
+            if (!h || !h.text) return;
+            contents.push({ role: h.role === "model" ? "model" : "user", parts: [{ text: h.text }] });
+        });
+        contents.push({ role: "user", parts: [{ text: String(userText || "") }] });
+
+        var payload = {
+            systemInstruction: { parts: [{ text: sys }] },
+            contents: contents,
+            generationConfig: {
+                temperature: 0.4,
+                responseMimeType: "application/json",
+                responseSchema: {
+                    type: "OBJECT",
+                    properties: {
+                        reply: { type: "STRING" },
+                        picks: {
+                            type: "ARRAY",
+                            items: {
+                                type: "OBJECT",
+                                properties: {
+                                    id: { type: "STRING" },
+                                    reason: { type: "STRING" }
+                                },
+                                required: ["id", "reason"]
+                            }
+                        }
+                    },
+                    required: ["reply", "picks"]
+                }
+            }
+        };
+
+        return fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        }).then(function (res) {
+            if (!res.ok) throw new Error("gemini-http-" + res.status);
+            return res.json();
+        }).then(function (data) {
+            var cand = data && data.candidates && data.candidates[0];
+            var parts = cand && cand.content && cand.content.parts;
+            var txt = parts && parts[0] && parts[0].text;
+            if (!txt) throw new Error("gemini-empty");
+            var parsed = JSON.parse(txt); // throws on malformed JSON → caught by caller
+            var picks = [];
+            (parsed.picks || []).forEach(function (pk) {
+                if (picks.length >= 3) return;
+                var prod = findProduct(pk && pk.id);
+                // Only real, in-stock watches (findProduct also matches straps → exclude those).
+                if (prod && !prod.soldOut && PRODUCTS.indexOf(prod) !== -1) {
+                    picks.push({ p: prod, reason: String(pk.reason || "") });
+                }
+            });
+            if (!picks.length) throw new Error("gemini-no-valid-picks");
+            return { reply: String(parsed.reply || ""), picks: picks };
+        });
+    }
 
     function samayInRange(value, range) {
         var parts = range.split("-");
@@ -1118,7 +1246,7 @@
     function samayRenderIntro() {
         var body = document.getElementById("samayBody");
         if (!body) return;
-        samayState = { step: 0, answers: {}, criteria: {}, thread: [] };
+        samayState = { step: 0, answers: {}, criteria: {}, thread: [], aiHistory: [] };
         body.innerHTML =
             '<p class="samay-msg">Hello, I\'m <strong>Samay</strong> — your watch concierge. Tell me what you\'re after and I\'ll find your match. You can keep refining as we go.</p>' +
             '<div class="samay-input-row">' +
@@ -1153,10 +1281,110 @@
         samayRenderResultsView();
     }
 
+    // Single entry point for free-text turns. With a key → try Gemini (loading
+    // state, then AI reply + picks); on ANY failure fall back to the rule-based
+    // engine with a subtle note. Without a key → straight to the rule-based path.
+    // Criteria/thread are kept updated on both paths so multi-turn memory survives
+    // a fallback, and aiHistory carries the AI conversation across turns.
+    function samayRouteText(text) {
+        text = (text || "").trim();
+        if (!text) return;
+        if (!samayHasKey()) { samayApplyText(text); return; }
+
+        if (!samayState.thread) samayState.thread = [];
+        if (!samayState.aiHistory) samayState.aiHistory = [];
+        samayState.thread.push(text);
+        // Keep rule-based memory in sync so a fallback render is coherent.
+        samayState.criteria = samayMergeCriteria(samayState.criteria || {}, samayParse(text));
+        samayRenderLoading();
+
+        var historyBeforeTurn = samayState.aiHistory.slice();
+        samayAskGemini(text, historyBeforeTurn).then(function (res) {
+            samayState.aiHistory.push({ role: "user", text: text });
+            samayState.aiHistory.push({ role: "model", text: res.reply });
+            samayRenderAIResults(res.reply, res.picks);
+        }).catch(function () {
+            // Thread + criteria already updated above; render rule-based with a note.
+            samayRenderResultsView(true);
+        });
+    }
+
+    // Typing/loading state while we wait on Gemini.
+    function samayThreadHtml() {
+        if (!samayState.thread || !samayState.thread.length) return "";
+        return '<div class="samay-thread">' + samayState.thread.map(function (msg) {
+            return '<span class="samay-bubble">' + samayEscape(msg) + '</span>';
+        }).join("") + '</div>';
+    }
+    function samayRenderLoading() {
+        var body = document.getElementById("samayBody");
+        if (!body) return;
+        body.innerHTML =
+            samayThreadHtml() +
+            '<div class="samay-typing" aria-live="polite" aria-label="Samay is thinking">' +
+                '<span></span><span></span><span></span>' +
+            '</div>';
+    }
+
+    // Render an AI turn: Gemini badge, conversational reply, and grounded picks
+    // (each "why" line is the model's reason). Includes the continue/refine input.
+    function samayRenderAIResults(reply, picks) {
+        var body = document.getElementById("samayBody");
+        if (!body) return;
+        var recsHtml = picks.map(function (r) { return samayResultCard(r.p, null, r.reason); }).join("");
+        body.innerHTML =
+            samayThreadHtml() +
+            '<p class="samay-ai-badge">' + sparkleSvg + '<span>Gemini</span></p>' +
+            '<p class="samay-msg samay-ai-reply">' + samayEscape(reply || "Here are my picks:") + '</p>' +
+            '<div class="samay-recs">' + recsHtml + '</div>' +
+            '<div class="samay-continue">' +
+                '<div class="samay-input-row">' +
+                    '<input type="text" id="samayInput" class="samay-input" placeholder="Refine — e.g. “more gold” or “a bit cheaper”" autocomplete="off">' +
+                    '<button class="btn-stark samay-send" id="samaySend">Send</button>' +
+                '</div>' +
+                '<div class="samay-actions">' +
+                    '<button class="btn-outline samay-restart" id="samayRestart">Start over</button>' +
+                    '<button class="btn-outline samay-quiz-link" id="samayQuizLink">Guided questions</button>' +
+                '</div>' +
+            '</div>';
+        setTimeout(function () { var i = document.getElementById("samayInput"); if (i) i.focus(); }, 60);
+    }
+
+    // Tiny BYOK settings view rendered inside the Samay panel.
+    function samayRenderSettings() {
+        var body = document.getElementById("samayBody");
+        if (!body) return;
+        var hasKey = samayHasKey();
+        body.innerHTML =
+            '<p class="samay-msg">Connect your own <strong>Google Gemini</strong> key to let Samay answer with live AI. ' +
+                'Without a key, Samay uses the built-in offline recommendation engine.</p>' +
+            '<div class="samay-settings">' +
+                '<label class="samay-set-label" for="samayKeyInput">Gemini API key</label>' +
+                '<input type="password" id="samayKeyInput" class="samay-input" autocomplete="off" spellcheck="false" ' +
+                    'placeholder="' + (hasKey ? "•••••••••• (saved — paste to replace)" : "Paste your key (AIza…)") + '">' +
+                '<div class="samay-set-actions">' +
+                    '<button class="btn-stark" id="samayKeySave">Save</button>' +
+                    '<button class="btn-outline" id="samayKeyClear">Clear</button>' +
+                '</div>' +
+                '<p class="samay-set-note" id="samaySetNote" hidden></p>' +
+                '<p class="samay-privacy">Stored only in this browser; used to call Google Gemini directly. ' +
+                    'It is never sent to Moderno or anyone else.</p>' +
+                '<a class="samay-get-key" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">Get a free key from Google AI Studio &rarr;</a>' +
+            '</div>' +
+            '<button class="btn-outline samay-restart" id="samayBackFromSettings">Back to chat</button>';
+    }
+
+    function samaySetNote(msg) {
+        var el = document.getElementById("samaySetNote");
+        if (!el) return;
+        el.textContent = msg;
+        el.hidden = false;
+    }
+
     // The conversational results view: running thread, what Samay understood, the
     // picks (each with a "why"), an optional single follow-up, and a live input
     // so the conversation can continue. Powered entirely by samayState.criteria.
-    function samayRenderResultsView() {
+    function samayRenderResultsView(aiFailed) {
         var body = document.getElementById("samayBody");
         if (!body) return;
         var a = samayState.criteria || {};
@@ -1205,8 +1433,13 @@
                 }).join("") + '</div></div>';
         }
 
+        var aiNoteHtml = aiFailed
+            ? '<p class="samay-ai-note">AI unavailable — using offline recommendations.</p>'
+            : "";
+
         body.innerHTML =
             threadHtml +
+            aiNoteHtml +
             relaxHtml +
             '<p class="samay-msg">' + understood + '</p>' +
             '<div class="samay-recs">' + recsHtml + '</div>' +
@@ -1227,7 +1460,7 @@
         var input = document.getElementById("samayInput");
         if (!input) return;
         var v = (input.value || "").trim();
-        if (v) samayApplyText(v);
+        if (v) samayRouteText(v);
     }
 
     // Rank the catalogue against the criteria. Returns the top picks (with their
@@ -1263,10 +1496,13 @@
         return { recs: top, relaxed: relaxed, relaxNote: relaxNote, maxScore: maxScore, maxPossible: maxPossible, signals: signals };
     }
 
-    function samayResultCard(p, reasons) {
-        var why = (reasons && reasons.length)
-            ? '<span class="samay-rec-why">Matches: ' + reasons.map(samayEscape).join(" · ") + '</span>'
-            : "";
+    function samayResultCard(p, reasons, aiReason) {
+        var why = "";
+        if (aiReason) {
+            why = '<span class="samay-rec-why">' + samayEscape(aiReason) + '</span>';
+        } else if (reasons && reasons.length) {
+            why = '<span class="samay-rec-why">Matches: ' + reasons.map(samayEscape).join(" · ") + '</span>';
+        }
         return '<div class="samay-rec">' +
             '<a class="samay-rec-media" href="watch-' + p.id + '.html">' +
                 '<img src="' + p.img + '" alt="' + p.name + ' watch" loading="lazy"></a>' +
@@ -1326,8 +1562,9 @@
     }
 
     function openSamay() {
-        samayState = { step: 0, answers: {}, criteria: {}, thread: [] };
+        samayState = { step: 0, answers: {}, criteria: {}, thread: [], aiHistory: [] };
         samayRenderIntro();
+        samayUpdateStatus();
         document.getElementById("samayModal").classList.add("show");
         document.getElementById("overlay").classList.add("show");
         document.getElementById("samayModal").setAttribute("aria-hidden", "false");
@@ -1349,6 +1586,9 @@
         if (launcher) launcher.addEventListener("click", openSamay);
         var closeBtn = document.getElementById("samayClose");
         if (closeBtn) closeBtn.addEventListener("click", closeSamay);
+        var gear = document.getElementById("samayGear");
+        if (gear) gear.addEventListener("click", samayRenderSettings);
+        samayUpdateStatus();
         var body = document.getElementById("samayBody");
         if (body) {
             body.addEventListener("click", function (e) {
@@ -1356,7 +1596,29 @@
                 if (e.target.closest("#samaySend")) { samaySubmitInput(); return; }
                 // Free-text: example prompt chip
                 var ex = e.target.closest(".samay-example");
-                if (ex) { samayApplyText(ex.dataset.ex); return; }
+                if (ex) { samayRouteText(ex.dataset.ex); return; }
+                // Settings: save the pasted key
+                if (e.target.closest("#samayKeySave")) {
+                    var keyInput = document.getElementById("samayKeyInput");
+                    var keyVal = keyInput ? (keyInput.value || "").trim() : "";
+                    if (!keyVal) { samaySetNote("Please paste a key first."); return; }
+                    samaySetKey(keyVal);
+                    if (keyInput) keyInput.value = "";
+                    samayUpdateStatus();
+                    samaySetNote("Saved. Samay will now answer with Gemini.");
+                    return;
+                }
+                // Settings: clear the stored key
+                if (e.target.closest("#samayKeyClear")) {
+                    samayClearKey();
+                    var ki = document.getElementById("samayKeyInput");
+                    if (ki) ki.value = "";
+                    samayUpdateStatus();
+                    samaySetNote("Key cleared. Using offline recommendations.");
+                    return;
+                }
+                // Settings: return to the conversation
+                if (e.target.closest("#samayBackFromSettings")) { samayRenderIntro(); return; }
                 // Tapped follow-up chip → merge that answer into memory and re-rank
                 var fuChip = e.target.closest(".samay-fu-chip");
                 if (fuChip) {
@@ -1370,10 +1632,11 @@
                     samayRenderStep();
                     return;
                 }
-                // Start over → wipe accumulated criteria + thread, back to the intro
+                // Start over → wipe accumulated criteria + thread + AI history, back to the intro
                 if (e.target.closest("#samayRestart")) {
                     samayState.criteria = {};
                     samayState.thread = [];
+                    samayState.aiHistory = [];
                     samayRenderIntro();
                     return;
                 }
