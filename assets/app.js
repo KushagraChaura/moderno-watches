@@ -1287,13 +1287,15 @@
         });
     }
 
-    // ---------- Launch video ad (cinematic in-browser reel on the Shop page) ----------
-    // Cycles 4 generated gold/black frames + a closing CTA scene with Ken Burns
-    // motion and crossfades. Autoplays muted/looping; pauses when the tab is
-    // hidden or the user hits pause. Falls back to a single static hero frame
-    // when prefers-reduced-motion is set. No-ops on pages without #launchAd.
-    function initLaunchAd() {
-        var reel = document.getElementById("launchAd");
+    // ---------- Cinematic in-browser ad reel (shared player) ----------
+    // Drives any .ad-reel element: cycles its .ad-scene frames with Ken Burns
+    // motion + crossfades, a persistent headline/CTA, a per-scene progress bar
+    // and play/pause/replay/mute controls. Autoplays muted/looping; pauses when
+    // the tab is hidden or the user hits pause. Falls back to a single static
+    // frame when prefers-reduced-motion is set. No-ops if the element/scenes are
+    // missing, so each caller can safely run on pages that lack its reel.
+    // Used by both the Shop launch ad (#launchAd) and the Home teaser (#homeAd).
+    function initAdReel(reel, captions) {
         if (!reel) return;
 
         var scenes = Array.prototype.slice.call(reel.querySelectorAll(".ad-scene"));
@@ -1304,13 +1306,7 @@
         var muteBtn = reel.querySelector(".ad-mute");
         if (scenes.length === 0) return;
 
-        var captions = [
-            "Where precision meets pure gold.",
-            "Every detail, obsessively finished.",
-            "Light that traces your every move.",
-            "Crafted for those who arrive in time.",
-            "The Halo Shine — now launching."
-        ];
+        captions = captions || [];
         var SCENE_MS = 3500;
         var total = scenes.length;
         var idx = 0;
@@ -1392,6 +1388,29 @@
         }
     }
 
+    // Shop page launch ad: cycles 4 gold/black frames + a closing reveal scene.
+    function initLaunchAd() {
+        initAdReel(document.getElementById("launchAd"), [
+            "Where precision meets pure gold.",
+            "Every detail, obsessively finished.",
+            "Light that traces your every move.",
+            "Crafted for those who arrive in time.",
+            "The Halo Shine — now launching."
+        ]);
+    }
+
+    // Home page teaser: same player mechanics, but framed as a coming-soon
+    // sneak peek for the unreleased Eclipse Collection (no purchase actions).
+    function initHomeAd() {
+        initAdReel(document.getElementById("homeAd"), [
+            "Something is about to surface.",
+            "Shaped in shadow, finished in gold.",
+            "A silhouette you'll know in the dark.",
+            "The wait is almost over.",
+            "The Eclipse Collection — arriving soon."
+        ]);
+    }
+
     // ---------- Init ----------
     document.addEventListener("DOMContentLoaded", function () {
         injectChrome();
@@ -1413,6 +1432,7 @@
         initStoreMap();
         wireFilterToggle();
         initLaunchAd();
+        initHomeAd();
 
         // Arriving via the header search link from another page: focus the search field.
         if (location.hash === "#findStore") {

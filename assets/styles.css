@@ -1271,6 +1271,20 @@ footer ul li a:hover { color: #fff; }
 }
 @keyframes adRec { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 
+/* Teaser variant (Home "Coming Soon" reel): same player, but the badge reads
+   as an anticipatory sneak-peek rather than a live recording — swap the red
+   pulse dot for a steady gold one and warm the badge border to match. */
+.ad-reel--teaser .ad-flag {
+    border-color: rgba(216,177,90,0.7);
+    color: var(--accent);
+}
+.ad-reel--teaser .ad-flag .ad-rec {
+    background: var(--accent);
+    box-shadow: 0 0 8px rgba(216,177,90,0.9);
+    animation: adPulseGold 1.8s ease-in-out infinite;
+}
+@keyframes adPulseGold { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
+
 /* Overlay copy, sitting in the dark negative space on the left. */
 .ad-overlay {
     position: absolute;
