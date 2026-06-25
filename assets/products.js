@@ -17,6 +17,9 @@ const PRODUCTS = [
     "oldPrice": 240,
     "tag": "Limited",
     "soldOut": false,
+    "gender": "Men",
+    "dialShape": "Round",
+    "strapColor": "Black",
     "img": "https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=600&q=80",
     "features": [
       "Matte polycarbon case",
@@ -40,6 +43,9 @@ const PRODUCTS = [
     "oldPrice": null,
     "tag": null,
     "soldOut": false,
+    "gender": "Unisex",
+    "dialShape": "Round",
+    "strapColor": "Silver",
     "img": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80",
     "features": [
       "6.8mm ultra-slim case",
@@ -63,6 +69,9 @@ const PRODUCTS = [
     "oldPrice": null,
     "tag": "Bestseller",
     "soldOut": false,
+    "gender": "Men",
+    "dialShape": "Round",
+    "strapColor": "Brown",
     "img": "https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?auto=format&fit=crop&w=600&q=80",
     "features": [
       "Self-winding automatic",
@@ -86,6 +95,9 @@ const PRODUCTS = [
     "oldPrice": null,
     "tag": null,
     "soldOut": false,
+    "gender": "Women",
+    "dialShape": "Round",
+    "strapColor": "Rose",
     "img": "https://images.unsplash.com/photo-1434056886845-dac89ffe9b56?auto=format&fit=crop&w=600&q=80",
     "features": [
       "Rose-gold PVD coating",
@@ -109,6 +121,9 @@ const PRODUCTS = [
     "oldPrice": null,
     "tag": "New",
     "soldOut": false,
+    "gender": "Men",
+    "dialShape": "Tonneau",
+    "strapColor": "Black",
     "img": "https://images.unsplash.com/photo-1508057198894-247b23fe5ade?auto=format&fit=crop&w=600&q=80",
     "features": [
       "Triple-dial chronograph",
@@ -132,6 +147,9 @@ const PRODUCTS = [
     "oldPrice": null,
     "tag": null,
     "soldOut": true,
+    "gender": "Men",
+    "dialShape": "Round",
+    "strapColor": "Gold",
     "img": "https://images.unsplash.com/photo-1533139502658-0198f920d8e8?auto=format&fit=crop&w=600&q=80",
     "features": [
       "18k gold-plated bezel",
@@ -154,6 +172,9 @@ const PRODUCTS = [
     "oldPrice": null,
     "tag": "New",
     "soldOut": false,
+    "gender": "Men",
+    "dialShape": "Round",
+    "strapColor": "Blue",
     "img": "https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=600&q=80",
     "features": [
       "Unidirectional dive bezel",
@@ -177,6 +198,9 @@ const PRODUCTS = [
     "oldPrice": 300,
     "tag": null,
     "soldOut": false,
+    "gender": "Women",
+    "dialShape": "Round",
+    "strapColor": "White",
     "img": "https://images.unsplash.com/photo-1612817159949-195b6eb9e31a?auto=format&fit=crop&w=600&q=80",
     "features": [
       "Cream sunburst dial",
@@ -200,6 +224,9 @@ const PRODUCTS = [
     "oldPrice": null,
     "tag": null,
     "soldOut": false,
+    "gender": "Men",
+    "dialShape": "Square",
+    "strapColor": "Black",
     "img": "https://images.unsplash.com/photo-1623998021446-45cd9b269056?auto=format&fit=crop&w=600&q=80",
     "features": [
       "All-black stealth finish",
@@ -223,6 +250,9 @@ const PRODUCTS = [
     "oldPrice": null,
     "tag": null,
     "soldOut": false,
+    "gender": "Unisex",
+    "dialShape": "Round",
+    "strapColor": "Green",
     "img": "https://images.unsplash.com/photo-1539874754764-5a96559165b0?auto=format&fit=crop&w=600&q=80",
     "features": [
       "Military field dial",
@@ -246,6 +276,9 @@ const PRODUCTS = [
     "oldPrice": null,
     "tag": null,
     "soldOut": false,
+    "gender": "Women",
+    "dialShape": "Round",
+    "strapColor": "Silver",
     "img": "https://images.unsplash.com/photo-1774095906774-3ac476493d4c?auto=format&fit=crop&w=600&q=80",
     "features": [
       "Mother-of-pearl dial",
@@ -268,6 +301,9 @@ const PRODUCTS = [
     "oldPrice": null,
     "tag": "Bestseller",
     "soldOut": false,
+    "gender": "Unisex",
+    "dialShape": "Round",
+    "strapColor": "Silver",
     "img": "https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=600&q=80",
     "features": [
       "Minimalist grey dial",
@@ -291,6 +327,9 @@ const PRODUCTS = [
     "oldPrice": null,
     "tag": null,
     "soldOut": false,
+    "gender": "Men",
+    "dialShape": "Round",
+    "strapColor": "Blue",
     "img": "https://images.unsplash.com/photo-1509048191080-d2984bad6ae5?auto=format&fit=crop&w=600&q=80",
     "features": [
       "Deep blue sunray dial",
@@ -314,11 +353,426 @@ const PRODUCTS = [
     "oldPrice": 520,
     "tag": null,
     "soldOut": false,
+    "gender": "Men",
+    "dialShape": "Tonneau",
+    "strapColor": "Silver",
     "img": "https://images.unsplash.com/photo-1587836374828-4dbafa94cf0e?auto=format&fit=crop&w=600&q=80",
     "features": [
       "Brushed titanium case",
       "Dual sub-dials",
       "Date window at 4 o'clock"
+    ]
+  },
+  {
+    "id": "onyx",
+    "name": "Onyx Pulse",
+    "series": "Polycarbon",
+    "style": [
+      "Casual",
+      "Sport"
+    ],
+    "size": "39mm",
+    "movement": "Japanese Quartz",
+    "water": "5 ATM",
+    "strap": "Silicone",
+    "price": 210,
+    "oldPrice": null,
+    "tag": "New",
+    "soldOut": false,
+    "gender": "Men",
+    "dialShape": "Round",
+    "strapColor": "Black",
+    "img": "https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=600&q=80",
+    "features": [
+      "Jet-black sunburst dial",
+      "Lightweight polycarbon case",
+      "Quick-release silicone strap"
+    ]
+  },
+  {
+    "id": "aurora",
+    "name": "Aurora Bloom",
+    "series": "Ultra Thin",
+    "style": [
+      "Dress",
+      "Formal"
+    ],
+    "size": "34mm",
+    "movement": "Japanese Quartz",
+    "water": "3 ATM",
+    "strap": "Steel mesh",
+    "price": 290,
+    "oldPrice": null,
+    "tag": "New",
+    "soldOut": false,
+    "gender": "Women",
+    "dialShape": "Round",
+    "strapColor": "Rose",
+    "img": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80",
+    "features": [
+      "Rose-tinted sunray dial",
+      "Slim 6.5mm profile",
+      "Milanese mesh band"
+    ]
+  },
+  {
+    "id": "meridian",
+    "name": "Meridian Heritage",
+    "series": "Automatico",
+    "style": [
+      "Formal",
+      "Dress"
+    ],
+    "size": "41mm",
+    "movement": "Automatic",
+    "water": "5 ATM",
+    "strap": "Leather",
+    "price": 640,
+    "oldPrice": null,
+    "tag": null,
+    "soldOut": false,
+    "gender": "Men",
+    "dialShape": "Round",
+    "strapColor": "Brown",
+    "img": "https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?auto=format&fit=crop&w=600&q=80",
+    "features": [
+      "Self-winding automatic",
+      "Cognac leather strap",
+      "Exhibition caseback"
+    ]
+  },
+  {
+    "id": "coral",
+    "name": "Coral Petite",
+    "series": "Ultra Thin",
+    "style": [
+      "Casual",
+      "Dress"
+    ],
+    "size": "33mm",
+    "movement": "Japanese Quartz",
+    "water": "3 ATM",
+    "strap": "Leather",
+    "price": 255,
+    "oldPrice": null,
+    "tag": null,
+    "soldOut": false,
+    "gender": "Women",
+    "dialShape": "Round",
+    "strapColor": "White",
+    "img": "https://images.unsplash.com/photo-1434056886845-dac89ffe9b56?auto=format&fit=crop&w=600&q=80",
+    "features": [
+      "Soft white lacquer dial",
+      "Petite 33mm case",
+      "Italian leather strap"
+    ]
+  },
+  {
+    "id": "vortex",
+    "name": "Vortex Racer",
+    "series": "Polycarbon",
+    "style": [
+      "Sport"
+    ],
+    "size": "44mm",
+    "movement": "Quartz Chronograph",
+    "water": "10 ATM",
+    "strap": "Rubber",
+    "price": 380,
+    "oldPrice": null,
+    "tag": "New",
+    "soldOut": false,
+    "gender": "Men",
+    "dialShape": "Tonneau",
+    "strapColor": "Blue",
+    "img": "https://images.unsplash.com/photo-1508057198894-247b23fe5ade?auto=format&fit=crop&w=600&q=80",
+    "features": [
+      "Motorsport chronograph",
+      "Tonneau-shaped case",
+      "Tachymeter bezel"
+    ]
+  },
+  {
+    "id": "ember",
+    "name": "Ember Field",
+    "series": "Automatico",
+    "style": [
+      "Casual",
+      "Sport"
+    ],
+    "size": "40mm",
+    "movement": "Automatic",
+    "water": "10 ATM",
+    "strap": "Canvas",
+    "price": 520,
+    "oldPrice": null,
+    "tag": null,
+    "soldOut": false,
+    "gender": "Unisex",
+    "dialShape": "Square",
+    "strapColor": "Brown",
+    "img": "https://images.unsplash.com/photo-1533139502658-0198f920d8e8?auto=format&fit=crop&w=600&q=80",
+    "features": [
+      "Square field dial",
+      "Khaki canvas strap",
+      "Anti-reflective coating"
+    ]
+  },
+  {
+    "id": "frost",
+    "name": "Frost Line",
+    "series": "Ultra Thin",
+    "style": [
+      "Formal",
+      "Dress"
+    ],
+    "size": "38mm",
+    "movement": "Japanese Quartz",
+    "water": "3 ATM",
+    "strap": "Steel",
+    "price": 330,
+    "oldPrice": null,
+    "tag": null,
+    "soldOut": false,
+    "gender": "Unisex",
+    "dialShape": "Round",
+    "strapColor": "Silver",
+    "img": "https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=600&q=80",
+    "features": [
+      "Icy silver-white dial",
+      "Brushed steel bracelet",
+      "Sapphire crystal, 3 ATM"
+    ]
+  },
+  {
+    "id": "nocturne",
+    "name": "Nocturne Noir",
+    "series": "Automatico",
+    "style": [
+      "Formal",
+      "Dress"
+    ],
+    "size": "42mm",
+    "movement": "Automatic",
+    "water": "5 ATM",
+    "strap": "Leather",
+    "price": 810,
+    "oldPrice": null,
+    "tag": "Limited",
+    "soldOut": false,
+    "gender": "Men",
+    "dialShape": "Round",
+    "strapColor": "Black",
+    "img": "https://images.unsplash.com/photo-1612817159949-195b6eb9e31a?auto=format&fit=crop&w=600&q=80",
+    "features": [
+      "Deep black lacquer dial",
+      "Self-winding automatic",
+      "48h power reserve"
+    ]
+  },
+  {
+    "id": "lunar",
+    "name": "Lunar Square",
+    "series": "Ultra Thin",
+    "style": [
+      "Dress"
+    ],
+    "size": "32mm",
+    "movement": "Japanese Quartz",
+    "water": "3 ATM",
+    "strap": "Steel mesh",
+    "price": 275,
+    "oldPrice": null,
+    "tag": null,
+    "soldOut": false,
+    "gender": "Women",
+    "dialShape": "Square",
+    "strapColor": "Silver",
+    "img": "https://images.unsplash.com/photo-1623998021446-45cd9b269056?auto=format&fit=crop&w=600&q=80",
+    "features": [
+      "Square mother-of-pearl dial",
+      "Petite 32mm case",
+      "Milanese mesh band"
+    ]
+  },
+  {
+    "id": "cobalt",
+    "name": "Cobalt Deep",
+    "series": "Polycarbon",
+    "style": [
+      "Sport",
+      "Casual"
+    ],
+    "size": "43mm",
+    "movement": "Quartz Chronograph",
+    "water": "20 ATM",
+    "strap": "Rubber",
+    "price": 450,
+    "oldPrice": null,
+    "tag": "New",
+    "soldOut": false,
+    "gender": "Men",
+    "dialShape": "Round",
+    "strapColor": "Blue",
+    "img": "https://images.unsplash.com/photo-1539874754764-5a96559165b0?auto=format&fit=crop&w=600&q=80",
+    "features": [
+      "Cobalt-blue dive dial",
+      "200m water resistance",
+      "Unidirectional bezel"
+    ]
+  },
+  {
+    "id": "sienna",
+    "name": "Sienna Warmth",
+    "series": "Ultra Thin",
+    "style": [
+      "Casual",
+      "Dress"
+    ],
+    "size": "36mm",
+    "movement": "Japanese Quartz",
+    "water": "3 ATM",
+    "strap": "Leather",
+    "price": 305,
+    "oldPrice": null,
+    "tag": null,
+    "soldOut": false,
+    "gender": "Women",
+    "dialShape": "Round",
+    "strapColor": "Brown",
+    "img": "https://images.unsplash.com/photo-1774095906774-3ac476493d4c?auto=format&fit=crop&w=600&q=80",
+    "features": [
+      "Warm champagne dial",
+      "Tan leather strap",
+      "Date complication"
+    ]
+  },
+  {
+    "id": "graphite",
+    "name": "Graphite Daily",
+    "series": "Polycarbon",
+    "style": [
+      "Casual"
+    ],
+    "size": "41mm",
+    "movement": "Japanese Quartz",
+    "water": "5 ATM",
+    "strap": "Silicone",
+    "price": 185,
+    "oldPrice": null,
+    "tag": null,
+    "soldOut": false,
+    "gender": "Unisex",
+    "dialShape": "Round",
+    "strapColor": "Black",
+    "img": "https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=600&q=80",
+    "features": [
+      "Graphite grey dial",
+      "Lightweight everyday case",
+      "Quick-release strap"
+    ]
+  },
+  {
+    "id": "regent",
+    "name": "Regent Crown",
+    "series": "Automatico",
+    "style": [
+      "Formal",
+      "Dress"
+    ],
+    "size": "40mm",
+    "movement": "Automatic",
+    "water": "5 ATM",
+    "strap": "Steel",
+    "price": 750,
+    "oldPrice": null,
+    "tag": null,
+    "soldOut": false,
+    "gender": "Men",
+    "dialShape": "Round",
+    "strapColor": "Gold",
+    "img": "https://images.unsplash.com/photo-1509048191080-d2984bad6ae5?auto=format&fit=crop&w=600&q=80",
+    "features": [
+      "Gold-tone sunray dial",
+      "Polished steel bracelet",
+      "42h power reserve"
+    ]
+  },
+  {
+    "id": "halo",
+    "name": "Halo Shine",
+    "series": "Ultra Thin",
+    "style": [
+      "Dress",
+      "Formal"
+    ],
+    "size": "35mm",
+    "movement": "Japanese Quartz",
+    "water": "3 ATM",
+    "strap": "Steel mesh",
+    "price": 320,
+    "oldPrice": null,
+    "tag": "New",
+    "soldOut": false,
+    "gender": "Women",
+    "dialShape": "Round",
+    "strapColor": "Gold",
+    "img": "https://images.unsplash.com/photo-1587836374828-4dbafa94cf0e?auto=format&fit=crop&w=600&q=80",
+    "features": [
+      "Gold-plated slim case",
+      "Champagne sunray dial",
+      "Milanese mesh band"
+    ]
+  },
+  {
+    "id": "tempest",
+    "name": "Tempest Trail",
+    "series": "Polycarbon",
+    "style": [
+      "Sport"
+    ],
+    "size": "45mm",
+    "movement": "Quartz Chronograph",
+    "water": "10 ATM",
+    "strap": "Rubber",
+    "price": 410,
+    "oldPrice": null,
+    "tag": null,
+    "soldOut": false,
+    "gender": "Men",
+    "dialShape": "Tonneau",
+    "strapColor": "Green",
+    "img": "https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=600&q=80",
+    "features": [
+      "Rugged 45mm case",
+      "Olive rubber strap",
+      "Triple-dial chronograph"
+    ]
+  },
+  {
+    "id": "solis",
+    "name": "Solis Voyager",
+    "series": "Automatico",
+    "style": [
+      "Casual",
+      "Sport"
+    ],
+    "size": "39mm",
+    "movement": "Automatic",
+    "water": "10 ATM",
+    "strap": "Canvas",
+    "price": 560,
+    "oldPrice": null,
+    "tag": "Bestseller",
+    "soldOut": false,
+    "gender": "Unisex",
+    "dialShape": "Round",
+    "strapColor": "Silver",
+    "img": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80",
+    "features": [
+      "Sunray silver dial",
+      "Adventure-ready canvas strap",
+      "40h power reserve"
     ]
   }
 ];

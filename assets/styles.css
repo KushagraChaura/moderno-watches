@@ -456,6 +456,22 @@ body.menu-open .mobile-menu { opacity: 1; pointer-events: auto; }
 .chip:hover { border-color: #555; color: #fff; }
 .chip.active { background: var(--white); color: #000; border-color: var(--white); }
 
+.filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+}
+.filter-actions .result-count { margin-top: 0; }
+.chip-clear {
+    border-color: #3a3a3a;
+    color: var(--muted);
+}
+.chip-clear:hover { border-color: var(--accent); color: var(--accent); }
+
 /* Product grid */
 .product-grid {
     max-width: 1400px;

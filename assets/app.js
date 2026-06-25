@@ -389,7 +389,9 @@
 
     // ---------- Product card rendering ----------
     function cardHTML(p) {
-        return '<div class="product-card" data-series="' + p.series + '" data-style="' + p.style.join(",") + '" data-price="' + p.price + '">' +
+        var sizeMm = parseInt(p.size, 10) || 0;
+        return '<div class="product-card" data-series="' + p.series + '" data-style="' + p.style.join(",") + '" data-price="' + p.price + '"' +
+            ' data-gender="' + (p.gender || "") + '" data-dialshape="' + (p.dialShape || "") + '" data-strapcolor="' + (p.strapColor || "") + '" data-size="' + sizeMm + '">' +
             '<div class="product-wrapper" data-view="' + p.id + '">' +
                 (p.tag ? '<span class="product-tag">' + p.tag + '</span>' : "") +
                 (p.soldOut ? '<span class="product-tag sold-out">Sold Out</span>' : "") +
@@ -415,22 +417,55 @@
     }
 
     // ---------- Page wiring ----------
+    // Generalized multi-facet filter. Each group is single-select (default "all");
+    // a card is shown only if it satisfies the active selection in EVERY group (AND).
     function wireFilters() {
-        var styleFilters = document.getElementById("styleFilters");
-        var seriesFilters = document.getElementById("seriesFilters");
-        if (!styleFilters || !seriesFilters) return;
+        // attr = chip/card dataset key (lowercased); type = how to compare.
+        var groupDefs = [
+            { id: "styleFilters",  attr: "style",      type: "list"  },
+            { id: "seriesFilters", attr: "series",     type: "exact" },
+            { id: "priceFilters",  attr: "price",      type: "range" },
+            { id: "genderFilters", attr: "gender",     type: "exact" },
+            { id: "sizeFilters",   attr: "size",       type: "range" },
+            { id: "shapeFilters",  attr: "dialshape",  type: "exact" },
+            { id: "colorFilters",  attr: "strapcolor", type: "exact" }
+        ];
+
+        var groups = [];
+        groupDefs.forEach(function (def) {
+            var el = document.getElementById(def.id);
+            if (el) groups.push({ def: def, el: el, active: "all" });
+        });
+        if (groups.length === 0) return; // nothing to filter on this page
+
         var resultCount = document.getElementById("resultCount");
         var noResults = document.getElementById("noResults");
-        var activeStyle = "all", activeSeries = "all";
+
+        function matches(card, group) {
+            var active = group.active;
+            if (!active || active === "all") return true;
+            var cv = card.dataset[group.def.attr];
+            if (group.def.type === "list") {
+                return (cv || "").split(",").indexOf(active) !== -1;
+            }
+            if (group.def.type === "range") {
+                var parts = active.split("-");
+                var lo = parseFloat(parts[0]);
+                var hi = parseFloat(parts[1]);
+                var n = parseFloat(cv);
+                if (isNaN(n)) return false;
+                if (!isNaN(lo) && n < lo) return false;
+                if (!isNaN(hi) && n > hi) return false;
+                return true;
+            }
+            return cv === active;
+        }
 
         function apply() {
-            var visible = 0;
             var cards = document.querySelectorAll(".product-card");
+            var visible = 0;
             cards.forEach(function (card) {
-                var styles = (card.dataset.style || "").split(",");
-                var okStyle = activeStyle === "all" || styles.indexOf(activeStyle) !== -1;
-                var okSeries = activeSeries === "all" || card.dataset.series === activeSeries;
-                var show = okStyle && okSeries;
+                var show = groups.every(function (g) { return matches(card, g); });
                 card.classList.toggle("hidden", !show);
                 if (show) visible++;
             });
@@ -438,35 +473,50 @@
             if (noResults) noResults.style.display = visible === 0 ? "block" : "none";
         }
 
-        styleFilters.addEventListener("click", function (e) {
-            var chip = e.target.closest(".chip");
-            if (!chip) return;
-            styleFilters.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("active"); });
+        function selectChip(group, chip) {
+            group.el.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("active"); });
             chip.classList.add("active");
-            activeStyle = chip.dataset.style;
-            apply();
-        });
-        seriesFilters.addEventListener("click", function (e) {
-            var chip = e.target.closest(".chip");
-            if (!chip) return;
-            seriesFilters.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("active"); });
-            chip.classList.add("active");
-            activeSeries = chip.dataset.series;
-            apply();
+            group.active = chip.dataset[group.def.attr];
+        }
+
+        groups.forEach(function (g) {
+            g.el.addEventListener("click", function (e) {
+                var chip = e.target.closest(".chip");
+                if (!chip) return;
+                selectChip(g, chip);
+                apply();
+            });
         });
 
-        // Honor ?series= / ?style= from the URL (e.g. category links)
+        // Clear-all: reset every group back to its "all" chip.
+        var clearBtn = document.getElementById("clearFilters");
+        if (clearBtn) {
+            clearBtn.addEventListener("click", function () {
+                groups.forEach(function (g) {
+                    g.active = "all";
+                    var chips = g.el.querySelectorAll(".chip");
+                    chips.forEach(function (c) { c.classList.remove("active"); });
+                    var allChip = g.el.querySelector('[data-' + g.def.attr + '="all"]');
+                    if (allChip) allChip.classList.add("active");
+                    else if (chips[0]) chips[0].classList.add("active");
+                });
+                apply();
+            });
+        }
+
+        // Honor URL params (category links): ?series=, ?style=, ?gender=
         var params = new URLSearchParams(location.search);
-        var qs = params.get("series");
-        var qst = params.get("style");
-        if (qs) {
-            var sChip = seriesFilters.querySelector('[data-series="' + qs + '"]');
-            if (sChip) { seriesFilters.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("active"); }); sChip.classList.add("active"); activeSeries = qs; }
+        function applyParam(attr, value) {
+            if (!value) return;
+            var g = groups.filter(function (x) { return x.def.attr === attr; })[0];
+            if (!g) return;
+            var chip = g.el.querySelector('[data-' + attr + '="' + value + '"]');
+            if (chip) selectChip(g, chip);
         }
-        if (qst) {
-            var tChip = styleFilters.querySelector('[data-style="' + qst + '"]');
-            if (tChip) { styleFilters.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("active"); }); tChip.classList.add("active"); activeStyle = qst; }
-        }
+        applyParam("series", params.get("series"));
+        applyParam("style", params.get("style"));
+        applyParam("gender", params.get("gender"));
+
         apply();
     }
 
@@ -601,6 +651,13 @@
         renderGrid(el, PRODUCTS);
     }
 
+    function renderNewCollection() {
+        var el = document.getElementById("newCollectionGrid");
+        if (!el) return;
+        var fresh = PRODUCTS.filter(function (p) { return p.tag === "New"; }).slice(0, 8);
+        renderGrid(el, fresh);
+    }
+
     // ---------- Straps (accessory category) ----------
     function strapCardHTML(s) {
         return '<div class="product-card strap-card">' +
@@ -732,6 +789,7 @@
         renderCart();
 
         renderFeatured();
+        renderNewCollection();
         renderShop();
         renderStraps();
         renderCompare();
